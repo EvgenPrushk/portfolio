@@ -7,7 +7,7 @@ $(document).ready(function (){
 });
 
 const typed = new Typed('.multiple-text', {
-    strings: ['Опыт разработке приложений.'],
+    strings: ['Опыт разработки приложений.'],
     typeSpeed: 50,
     backSpeed: 50,
     backDelay: 1000,
