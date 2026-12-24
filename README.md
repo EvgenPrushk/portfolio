@@ -12,6 +12,7 @@ Plain HTML, CSS and one small script. No build step and no dependencies.
 | `images/work/` | Project screens |
 | `fonts/` | Onest (SIL Open Font License), Latin and Cyrillic in one file |
 | `tools/check.mjs` | Pre-publish check |
+| `google*.html`, `yandex_*.html` | Prove ownership to Google Search Console and Yandex Webmaster. Keep them, or access is lost |
 
 ## Preview
 

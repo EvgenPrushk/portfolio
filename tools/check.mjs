@@ -44,7 +44,7 @@ const outline = (html) => ({
   ids: ids(html).join(' '),
   'external links': external(html).join(' '),
   images: all(html, /<img src="(?:\.\.\/)?([^"]+)"/g).join(' '),
-  tags: all(html.replace(/<script type="application\/ld\+json">[^]*?<\/script>/, ''), /<([a-z][a-z0-9]*)/g).join(' '),
+  tags: all(html.replace(/<script type="application\/ld\+json">[^]*?<\/script>/g, ''), /<([a-z][a-z0-9]*)/g).join(' '),
 });
 const [ruOutline, enOutline] = [outline(ru), outline(en)];
 for (const key of Object.keys(ruOutline)) {
@@ -55,7 +55,7 @@ const sitemap = read('sitemap.xml');
 for (const [file, html] of [['index.html', ru], ['en/index.html', en]]) {
   const canonical = all(html, /<link rel="canonical" href="([^"]+)"/g)[0];
   if (!sitemap.includes(`<loc>${canonical}</loc>`)) errors.push(`sitemap.xml: no entry for ${file} (${canonical})`);
-  JSON.parse(all(html, /<script type="application\/ld\+json">([^]*?)<\/script>/g)[0]);
+  all(html, /<script type="application\/ld\+json">([^]*?)<\/script>/g).forEach((json) => JSON.parse(json));
 }
 
 if (process.argv.includes('--links')) {
