@@ -1,0 +1,76 @@
+// Checks the site before publishing. No dependencies.
+//   node tools/check.mjs            files, anchors, images, Russian and English pages in step, sitemap
+//   node tools/check.mjs --links    the same, plus every external link
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (file) => readFileSync(join(root, file), 'utf8');
+const errors = [];
+const all = (html, regex) => [...html.matchAll(regex)].map((match) => match[1]);
+
+const pages = Object.fromEntries(['index.html', 'en/index.html', '404.html'].map((file) => [file, read(file)]));
+const ids = (html) => all(html, /\sid="([^"]+)"/g);
+const external = (html) => all(html, /<a [^>]*href="(https?:[^"]+)"/g);
+
+for (const [file, html] of Object.entries(pages)) {
+  const links = [
+    ...all(html, /\s(?:href|src)="([^"]+)"/g),
+    ...all(html, /\ssrcset="([^"]+)"/g).flatMap((set) => set.split(',').map((item) => item.trim().split(' ')[0])),
+  ];
+  for (const link of new Set(links)) {
+    if (/^(https?|mailto):/.test(link)) continue;
+    if (link.startsWith('#')) {
+      if (!ids(html).includes(link.slice(1))) errors.push(`${file}: no element with id for ${link}`);
+      continue;
+    }
+    let target = link.startsWith('/') ? join(root, link) : join(root, dirname(file), link);
+    if (existsSync(target) && statSync(target).isDirectory()) target = join(target, 'index.html');
+    if (!existsSync(target)) errors.push(`${file}: missing file ${link}`);
+  }
+  for (const [img] of html.matchAll(/<img [^>]*>/g)) {
+    for (const attribute of ['alt', 'width', 'height']) {
+      if (!new RegExp(`\\s${attribute}="[^"]+"`).test(img)) errors.push(`${file}: <img> without ${attribute}: ${img.slice(0, 90)}`);
+    }
+  }
+  const repeated = ids(html).filter((id, index, list) => list.indexOf(id) !== index);
+  if (repeated.length) errors.push(`${file}: repeated ids ${repeated.join(', ')}`);
+}
+
+// The two languages must have the same sections, links, images and numbers of elements.
+const [ru, en] = [pages['index.html'], pages['en/index.html']];
+const outline = (html) => ({
+  ids: ids(html).join(' '),
+  'external links': external(html).join(' '),
+  images: all(html, /<img src="(?:\.\.\/)?([^"]+)"/g).join(' '),
+  tags: all(html.replace(/<script type="application\/ld\+json">[^]*?<\/script>/, ''), /<([a-z][a-z0-9]*)/g).join(' '),
+});
+const [ruOutline, enOutline] = [outline(ru), outline(en)];
+for (const key of Object.keys(ruOutline)) {
+  if (ruOutline[key] !== enOutline[key]) errors.push(`index.html and en/index.html differ in: ${key}`);
+}
+
+const sitemap = read('sitemap.xml');
+for (const [file, html] of [['index.html', ru], ['en/index.html', en]]) {
+  const canonical = all(html, /<link rel="canonical" href="([^"]+)"/g)[0];
+  if (!sitemap.includes(`<loc>${canonical}</loc>`)) errors.push(`sitemap.xml: no entry for ${file} (${canonical})`);
+  JSON.parse(all(html, /<script type="application\/ld\+json">([^]*?)<\/script>/g)[0]);
+}
+
+if (process.argv.includes('--links')) {
+  // Some sites answer 403 or 999 to scripts but open normally in a browser, so those are shown, not failed.
+  const headers = { 'user-agent': 'Mozilla/5.0' };
+  await Promise.all([...new Set(external(ru))].map(async (url) => {
+    try {
+      const { status } = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
+      console.log(status, url);
+      if (status === 404 || status === 410) errors.push(`dead link ${url}`);
+    } catch (error) {
+      errors.push(`unreachable ${url} (${error.cause?.code ?? error.name})`);
+    }
+  }));
+}
+
+console.log(errors.length ? errors.join('\n') : 'OK');
+process.exitCode = errors.length ? 1 : 0;
