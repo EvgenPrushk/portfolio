@@ -1,11 +1,11 @@
-// Checks the site before publishing. No dependencies.
-//   node tools/check.mjs            files, anchors, images, Russian and English pages in step, sitemap
+// Checks the built site in dist/ as search engines receive it: plain HTML, no JavaScript. No dependencies.
+//   node tools/check.mjs            files, anchors, images, texts and tags for search engines, both languages in step
 //   node tools/check.mjs --links    the same, plus every external link
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../dist');
 const read = (file) => readFileSync(join(root, file), 'utf8');
 const errors = [];
 const all = (html, regex) => [...html.matchAll(regex)].map((match) => match[1]);
@@ -17,7 +17,7 @@ const external = (html) => all(html, /<a [^>]*href="(https?:[^"]+)"/g);
 for (const [file, html] of Object.entries(pages)) {
   const links = [
     ...all(html, /\s(?:href|src)="([^"]+)"/g),
-    ...all(html, /\ssrcset="([^"]+)"/g).flatMap((set) => set.split(',').map((item) => item.trim().split(' ')[0])),
+    ...all(html, /\ssrcset="([^"]+)"/gi).flatMap((set) => set.split(',').map((item) => item.trim().split(' ')[0])),
   ];
   for (const link of new Set(links)) {
     if (/^(https?|mailto):/.test(link)) continue;
@@ -36,6 +36,9 @@ for (const [file, html] of Object.entries(pages)) {
   }
   const repeated = ids(html).filter((id, index, list) => list.indexOf(id) !== index);
   if (repeated.length) errors.push(`${file}: repeated ids ${repeated.join(', ')}`);
+  // Zero means that the page was not pre-rendered and search engines would get an empty root.
+  const headings = html.match(/<h1[ >]/g)?.length ?? 0;
+  if (headings !== 1) errors.push(`${file}: ${headings} <h1> instead of 1`);
 }
 
 // The two languages must have the same sections, links, images and numbers of elements.
@@ -43,7 +46,7 @@ const [ru, en] = [pages['index.html'], pages['en/index.html']];
 const outline = (html) => ({
   ids: ids(html).join(' '),
   'external links': external(html).join(' '),
-  images: all(html, /<img src="(?:\.\.\/)?([^"]+)"/g).join(' '),
+  images: all(html, /<img src="([^"]+)"/g).join(' '),
   tags: all(html.replace(/<script type="application\/ld\+json">[^]*?<\/script>/g, ''), /<([a-z][a-z0-9]*)/g).join(' '),
 });
 const [ruOutline, enOutline] = [outline(ru), outline(en)];
@@ -52,10 +55,29 @@ for (const key of Object.keys(ruOutline)) {
 }
 
 const sitemap = read('sitemap.xml');
-for (const [file, html] of [['index.html', ru], ['en/index.html', en]]) {
+const languages = (html) => all(html, /<link rel="alternate" (hreflang="[^"]+" href="[^"]+")/g).join(' ');
+if (!languages(ru) || languages(ru) !== languages(en)) errors.push('index.html and en/index.html differ in: hreflang');
+for (const [file, html, address] of [['index.html', ru, 'https://reactnative.by/'], ['en/index.html', en, 'https://reactnative.by/en/']]) {
   const canonical = all(html, /<link rel="canonical" href="([^"]+)"/g)[0];
-  if (!sitemap.includes(`<loc>${canonical}</loc>`)) errors.push(`sitemap.xml: no entry for ${file} (${canonical})`);
+  if (canonical !== address) errors.push(`${file}: canonical is ${canonical}`);
+  if (!sitemap.includes(`<loc>${address}</loc>`)) errors.push(`sitemap.xml: no entry for ${file} (${address})`);
+  for (const [name, tag] of [
+    ['title', /<title>([^<]+)<\/title>/g],
+    ['description', /<meta name="description" content="([^"]+)"/g],
+    ['og:title', /<meta property="og:title" content="([^"]+)"/g],
+    ['og:description', /<meta property="og:description" content="([^"]+)"/g],
+    ['og:image', /<meta property="og:image" content="([^"]+)"/g],
+  ]) {
+    if (all(html, tag).length !== 1) errors.push(`${file}: needs exactly one ${name}`);
+  }
+  if (/<meta name="robots"[^>]*noindex/.test(html)) errors.push(`${file}: closed from search engines`);
   all(html, /<script type="application\/ld\+json">([^]*?)<\/script>/g).forEach((json) => JSON.parse(json));
+}
+
+// Without these files the domain, or the access to Search Console and Yandex Webmaster, is lost.
+if (read('CNAME').trim() !== 'reactnative.by') errors.push('CNAME: wrong domain');
+for (const file of ['robots.txt', 'google8553cad7d496743b.html', 'yandex_3800e1f486f4b704.html']) {
+  if (!existsSync(join(root, file))) errors.push(`missing file ${file}`);
 }
 
 if (process.argv.includes('--links')) {

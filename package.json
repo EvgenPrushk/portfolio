@@ -1,0 +1,24 @@
+{
+  "name": "reactnative.by",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && vite build --ssr src/render.tsx --outDir node_modules/.prerender && node tools/prerender.mjs",
+    "check": "node tools/check.mjs",
+    "preview": "vite preview",
+    "deploy": "npm run build && npm run check && gh-pages -d dist -u \"Evgen Prushak <31402792+EvgenPrushk@users.noreply.github.com>\""
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "gh-pages": "^6.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

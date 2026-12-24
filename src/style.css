@@ -17,7 +17,7 @@
 
 @font-face {
   font-family: "Onest";
-  src: url("fonts/onest.woff2") format("woff2");
+  src: url("/fonts/onest.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
 }
@@ -195,7 +195,6 @@ h2 {
   stroke-linejoin: round;
 }
 
-.sprite,
 .visually-hidden {
   position: absolute;
   width: 1px;
