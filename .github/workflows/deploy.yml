@@ -1,0 +1,65 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+      - name: Remove the previous build
+        run: git rm -rfq .
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+      - name: Push the build to gh-pages
+        run: |
+          echo "$GITHUB_SHA" > version.txt
+          touch .nojekyll
+          git add --all
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --quiet --allow-empty --message "Deploy $GITHUB_SHA"
+          git push
+      - name: Wait until the site serves this version
+        run: |
+          for attempt in $(seq 30); do
+            if [ "$(curl -sf "https://reactnative.by/version.txt?$(date +%s)")" = "$GITHUB_SHA" ]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::gh-pages is updated, but https://reactnative.by still serves the previous version"
+          exit 1
