@@ -1,9 +1,11 @@
 // Checks the built site in dist/ as search engines receive it: plain HTML, no JavaScript. No dependencies.
 //   node tools/check.mjs            files, anchors, images, texts and tags for search engines, both languages in step
 //   node tools/check.mjs --links    the same, plus every external link
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../dist');
 const read = (file) => readFileSync(join(root, file), 'utf8');
@@ -72,6 +74,25 @@ for (const [file, html, address] of [['index.html', ru, 'https://reactnative.by/
   }
   if (/<meta name="robots"[^>]*noindex/.test(html)) errors.push(`${file}: closed from search engines`);
   all(html, /<script type="application\/ld\+json">([^]*?)<\/script>/g).forEach((json) => JSON.parse(json));
+  const style = all(html, /<style>([^]*?)<\/style>/g)[0] ?? '';
+  if (!html.includes(`style-src 'sha256-${createHash('sha256').update(style).digest('base64')}'`)) {
+    errors.push(`${file}: the security policy blocks the styles`);
+  }
+}
+
+const size = (files) => files.reduce((sum, file) => sum + gzipSync(readFileSync(join(root, file))).length / 1024, 0);
+const scripts = readdirSync(join(root, 'assets')).filter((file) => file.endsWith('.js')).map((file) => `assets/${file}`);
+const screens = readdirSync(join(root, 'images/work')).filter((file) => file.endsWith('.avif')).map((file) => `images/work/${file}`);
+for (const [name, files, limit] of [
+  ['Russian page with styles', ['index.html'], 14],
+  ['English page with styles', ['en/index.html'], 14],
+  ['scripts before the page has loaded', scripts.filter((file) => ru.includes(file)), 3],
+  ['all scripts', scripts, 100],
+  ['font', ['fonts/onest.woff2'], 30],
+  ['heaviest project screen', [screens.sort((a, b) => size([b]) - size([a]))[0]], 50],
+]) {
+  console.log(`${size(files).toFixed(1).padStart(6)} KB of ${limit} KB  ${name}`);
+  if (size(files) > limit) errors.push(`${name}: ${size(files).toFixed(1)} KB, the limit is ${limit} KB`);
 }
 
 // Without these files the domain, or the access to Search Console and Yandex Webmaster, is lost.

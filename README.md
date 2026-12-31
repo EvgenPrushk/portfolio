@@ -1,23 +1,39 @@
 # reactnative.by
 
 Personal site of Evgen Prushak, Fullstack engineer and React Native specialist.
-React, TypeScript and Vite. The build renders both pages to plain HTML, so search engines, link previews and
+React, React Router, TypeScript and Vite. The build renders both pages to plain HTML, so search engines, link previews and
 visitors without JavaScript get the whole text.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | Russian page, `https://reactnative.by/`: title, description, share card and structured data |
+| `index.html` | Russian page, `https://reactnative.by/`: description, share card and structured data |
 | `en/index.html` | The same for the English page, `https://reactnative.by/en/` |
-| `src/content/` | All texts: `ru.tsx`, `en.tsx`, and `shared.ts` for links, stacks and screens |
+| `src/content/` | All texts and page titles: `ru.tsx`, `en.tsx`, and `shared.ts` for links, stacks and screens |
+| `src/App.tsx` | The page and its routes, `/` and `/en/` |
 | `src/components/` | React components |
 | `src/style.css` | All styles; colours, sizes and spacing are variables at the top |
-| `src/render.tsx`, `tools/prerender.mjs` | Put the rendered pages into the built HTML |
+| `src/render.tsx`, `tools/prerender.mjs` | Put the rendered pages, their titles and the styles into the built HTML |
 | `public/` | Files published as they are: images, font, CV, sitemap, domain |
 | `public/images/work/` | Project screens |
 | `public/fonts/` | Onest (SIL Open Font License), Latin and Cyrillic in one file |
 | `public/google*.html`, `public/yandex_*.html` | Prove ownership to Google Search Console and Yandex Webmaster. Keep them, or access is lost |
-| `tools/check.mjs` | Pre-publish check |
+| `tools/check.mjs` | Pre-publish check, with size limits |
 | `.github/workflows/deploy.yml` | Builds, checks and publishes every push to `main` |
+
+## How a page loads
+
+1. The HTML arrives with the text and the styles inside, so the first paint needs no other file. The build puts the hash of the
+   styles into the security policy.
+2. React starts after the `load` event, so its scripts do not compete with the images and the font. Until then every link works
+   as an ordinary link.
+3. React then fetches the texts of the other language, and React Router switches to it without loading a page. If the download
+   fails, the link opens the page the usual way.
+4. If React fails after the visitor has done something, the browser loads the page again. This happens when a browser translator
+   has rewritten the text and the visitor then switches the language.
+
+Until Onest arrives, the text is set in Arial or, on Android, in Roboto, both stretched to the metrics of Onest so that the text
+does not jump. Text widths use `--ch`, the width of "0" in Onest, for the same reason. After a change of the font, update these
+numbers in `src/style.css`.
 
 ## Develop
 
@@ -32,7 +48,7 @@ Then open http://localhost:5173 and http://localhost:5173/en/.
 
 ```bash
 npm run build
-npm run check              # files, anchors, images, texts and tags for search engines, both languages in step
+npm run check              # files, anchors, images, sizes, texts and tags for search engines, both languages in step
 npm run check -- --links   # the same, plus every external link
 npm run preview            # the built site, http://localhost:4173
 ```

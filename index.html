@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-    <title>Евгений Прушак — Fullstack-инженер, React Native-разработчик</title>
+    <title><!--title--></title>
     <meta name="description" content="Fullstack-инженер и React Native-разработчик, 5+ лет опыта. Burger King, Dropp Market, InvestGo: мобильные приложения, веб-сервисы, платежи, скорость загрузки.">
     <meta name="author" content="Евгений Прушак">
     <meta name="theme-color" content="#0f1012">
@@ -16,7 +16,9 @@
 
     <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/src/style.css">
-    <script src="/src/ru.tsx" type="module"></script>
+    <script type="module">
+      addEventListener('load', () => import('/src/ru.tsx'));
+    </script>
 
     <link rel="icon" href="/images/favicon-32.png" sizes="32x32" type="image/png">
     <link rel="icon" href="/images/favicon-120.png" sizes="120x120" type="image/png">

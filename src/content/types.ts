@@ -40,6 +40,8 @@ export type ProjectText = {
 
 /** Everything that differs between the languages. A missing text is a type error. */
 export type Content = {
+  lang: string;
+  title: string;
   home: string;
   otherLanguage: { lang: string; href: string; name: string };
   name: string;

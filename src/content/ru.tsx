@@ -1,6 +1,8 @@
 import type { Content } from './types';
 
 export const ru: Content = {
+  lang: 'ru',
+  title: 'Евгений Прушак — Fullstack-инженер, React Native-разработчик',
   home: '/',
   otherLanguage: { lang: 'en', href: '/en/', name: 'English' },
   name: 'Евгений Прушак',

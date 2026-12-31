@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { links } from '../content/shared';
 import type { Content, SectionId } from '../content/types';
 import { Icon, spaced } from './ui';
@@ -54,9 +55,9 @@ function Nav({ content }: { content: Content }) {
 export function LanguageLink({ content, className }: { content: Content; className?: string }) {
   const { href, lang, name } = content.otherLanguage;
   return (
-    <a className={className} href={href} hrefLang={lang} lang={lang}>
+    <Link className={className} to={href} hrefLang={lang} lang={lang}>
       {name}
-    </a>
+    </Link>
   );
 }
 
