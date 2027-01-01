@@ -1,0 +1,138 @@
+@font-face {
+  font-family: "Onest";
+  src: url("/print/onest-400.ttf");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Onest";
+  src: url("/print/onest-600.ttf");
+  font-weight: 600;
+}
+
+@page {
+  size: A4;
+  margin: 12mm 15mm 11mm;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  color: #16181b;
+  font: 400 9pt / 1.41 "Onest", sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  padding-bottom: 4mm;
+  border-bottom: 0.7mm solid #ffa200;
+}
+
+header img {
+  flex: none;
+  width: 25mm;
+  height: 25mm;
+  border-radius: 5mm;
+}
+
+h1 {
+  font-size: 24pt;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.role {
+  margin-top: 1mm;
+  color: #5a6068;
+  font-size: 14pt;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6mm 4.5mm;
+  margin-top: 2.6mm;
+}
+
+section {
+  margin-top: 4.2mm;
+}
+
+h2 {
+  margin-bottom: 1.4mm;
+  font-size: 11.5pt;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+article + article {
+  margin-top: 2.7mm;
+}
+
+h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+  font-size: 10pt;
+  font-weight: 600;
+}
+
+h3 span {
+  color: #5a6068;
+  font-size: 9pt;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.position {
+  color: #5a6068;
+}
+
+ul {
+  margin-top: 0.5mm;
+  padding-left: 3.6mm;
+}
+
+li + li {
+  margin-top: 0.3mm;
+}
+
+dl div {
+  display: grid;
+  grid-template-columns: 36mm 1fr;
+  gap: 4mm;
+}
+
+dl div + div {
+  margin-top: 0.7mm;
+}
+
+dt {
+  font-weight: 600;
+}
+
+.last {
+  display: grid;
+  grid-template-columns: 1fr 52mm;
+  gap: 8mm;
+}
+
+.nowrap {
+  white-space: nowrap;
+}

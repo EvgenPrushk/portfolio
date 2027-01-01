@@ -1,21 +1,21 @@
 # reactnative.by
 
-Personal site of Evgen Prushak, Fullstack engineer and React Native specialist.
-React, React Router, TypeScript and Vite. The build renders both pages to plain HTML, so search engines, link previews and
+Personal site of Evgen Prushak, React Native engineer.
+React, React Router, TypeScript and Vite. The build renders every page to plain HTML, so search engines, link previews and
 visitors without JavaScript get the whole text.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | Russian page, `https://reactnative.by/`: description, share card and structured data |
-| `en/index.html` | The same for the English page, `https://reactnative.by/en/` |
-| `src/content/` | All texts and page titles: `ru.tsx`, `en.tsx`, and `shared.ts` for links, stacks and screens |
-| `src/App.tsx` | The page and its routes, `/` and `/en/` |
-| `src/components/` | React components |
-| `src/style.css` | All styles; colours, sizes and spacing are variables at the top |
-| `src/render.tsx`, `tools/prerender.mjs` | Put the rendered pages, their titles and the styles into the built HTML |
-| `public/` | Files published as they are: images, font, CV, sitemap, domain |
+| `index.html`, `en/index.html` | Templates of the Russian and English pages |
+| `src/content/` | All texts: `ru.tsx`, `en.tsx`, `cv.tsx` for the CVs, and `shared.ts` for links, stacks and screens |
+| `src/App.tsx` | The routes: `/` and `/en/` for the home page, `/investgo/` and `/en/investgo/` for a case |
+| `src/components/` | `Home.tsx`, `CasePage.tsx`, the header and shared pieces |
+| `src/style.css` | All styles; colours, text sizes and spacing are variables at the top |
+| `src/render.tsx`, `tools/prerender.mjs` | Put the rendered pages, titles, share tags, structured data and styles into the built HTML, and write the sitemap |
+| `src/print.tsx`, `tools/print.mjs`, `tools/print/` | Make the CVs and the share images from the same texts |
+| `public/` | Files published as they are: images, font, CVs, domain |
 | `public/images/work/` | Project screens |
-| `public/fonts/` | Onest (SIL Open Font License), Latin and Cyrillic in one file |
+| `public/fonts/OFL.txt` | The licence of Onest, also for the static files in `tools/print/` |
 | `public/google*.html`, `public/yandex_*.html` | Prove ownership to Google Search Console and Yandex Webmaster. Keep them, or access is lost |
 | `tools/check.mjs` | Pre-publish check, with size limits |
 | `.github/workflows/deploy.yml` | Builds, checks and publishes every push to `main` |
@@ -29,7 +29,7 @@ visitors without JavaScript get the whole text.
 3. React then fetches the texts of the other language, and React Router switches to it without loading a page. If the download
    fails, the link opens the page the usual way.
 4. If React fails after the visitor has done something, the browser loads the page again. This happens when a browser translator
-   has rewritten the text and the visitor then switches the language.
+   has rewritten the text and the visitor then switches the language. Keep `onUncaughtError` in `src/mount.tsx`.
 
 Until Onest arrives, the text is set in Arial or, on Android, in Roboto, both stretched to the metrics of Onest so that the text
 does not jump. Text widths use `--ch`, the width of "0" in Onest, for the same reason. After a change of the font, update these
@@ -56,11 +56,16 @@ npm run preview            # the built site, http://localhost:4173
 ## Edit
 
 - Texts are in `src/content/ru.tsx` and `src/content/en.tsx`. The build fails if a text exists in only one language.
-- To add a project, add its id to `ProjectId` in `src/content/types.ts`, its links and stack to `shared.ts`, and its texts
-  to both languages.
-- Project screens are 4:5 (800×1000), website shots are 16:10 (1440×900). Export app screens as AVIF 400, 600 and 800 px
-  wide plus WebP 800, website shots as AVIF 720 and 1440 plus WebP 1440, for example with `npx sharp-cli`.
+- After a change of a name, a title or a job, edit `src/content/cv.tsx` too and run `CV_PHONE='<number>' npm run print`. It needs
+  macOS with Google Chrome, writes both CVs and both share images to `public/`, and stops if a CV is longer than one page. The
+  phone number is not in the code, because this repository is public.
+- To add a case, add its id to `CaseId` in `src/content/types.ts`, its links, screens and stack to `shared.ts`, and its texts to
+  both languages. Its two pages, the sitemap and the share tags follow by themselves.
+- App screens are 5:8: AVIF 320, 480, 720 and 960 px wide plus WebP 960. Website shots are 16:10: AVIF 720 and 1440 plus WebP
+  1440. `npx sharp-cli` can export them.
+- Every number on the site has a source: the store page beside it, or a note with the way it was measured.
 - The font file holds Latin, Russian, Belarusian and Ukrainian letters and common punctuation only.
+- `/Evgen_Prushak_Fullstack.pdf` is the old address of the Russian CV. The build keeps it alive for links sent earlier.
 
 ## Publish
 

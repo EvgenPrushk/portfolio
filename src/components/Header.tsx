@@ -1,79 +1,60 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
-import { links } from '../content/shared';
 import type { Content, SectionId } from '../content/types';
-import { Icon, spaced } from './ui';
+import { CvButton, Icon, LanguageLink, spaced } from './ui';
 
-const sections: SectionId[] = ['portfolio', 'skills', 'about', 'contacts'];
+const sections: SectionId[] = ['portfolio', 'about', 'skills', 'contacts'];
 
-/** The section in view, or the last one at the end of the page. */
-function useCurrentSection() {
-  const [inView, setInView] = useState('');
+function useCurrentTab(isHome: boolean) {
+  const [tab, setTab] = useState('');
   const [atPageEnd, setAtPageEnd] = useState(false);
 
   useEffect(() => {
-    // A thin line slightly above the middle of the screen: the section that crosses it is current.
-    const line = new IntersectionObserver(
+    if (!isHome) return;
+    const middle = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) {
-          setInView((id) => (isIntersecting ? target.id : id === target.id ? '' : id));
+          if (isIntersecting) setTab((target as HTMLElement).dataset.tab!);
         }
       },
       { rootMargin: '-45% 0px -54% 0px' },
     );
-    for (const id of sections) line.observe(document.getElementById(id)!);
+    for (const part of document.querySelectorAll('[data-tab]')) middle.observe(part);
 
-    // On tall screens the last section never reaches that line, so the footer marks the end of the page.
     const end = new IntersectionObserver(([entry]) => setAtPageEnd(entry.isIntersecting));
     end.observe(document.querySelector('.footer')!);
 
     return () => {
-      line.disconnect();
+      middle.disconnect();
       end.disconnect();
     };
-  }, []);
+  }, [isHome]);
 
-  return atPageEnd ? sections.at(-1) : inView;
+  if (!isHome) return 'portfolio';
+  return atPageEnd ? sections.at(-1) : tab;
 }
 
-function Nav({ content }: { content: Content }) {
-  const current = useCurrentSection();
-  return (
-    <nav className="nav" aria-label={content.navLabel}>
-      {spaced(
-        sections.map((id) => (
-          <a key={id} href={`#${id}`} aria-current={id === current ? 'true' : undefined}>
-            <Icon name={id} />
-            {content.sections[id]}
-          </a>
-        )),
-      )}
-    </nav>
-  );
-}
-
-export function LanguageLink({ content, className }: { content: Content; className?: string }) {
-  const { href, lang, name } = content.otherLanguage;
-  return (
-    <Link className={className} to={href} hrefLang={lang} lang={lang}>
-      {name}
-    </Link>
-  );
-}
-
-export function Header({ content }: { content: Content }) {
+export function Header({ content, page }: { content: Content; page: string }) {
+  const isHome = page === '';
+  const current = useCurrentTab(isHome);
   return (
     <header className="header">
       <div className="wrap header__row">
         <a className="header__name" href={content.home}>
           {content.name}
         </a>{' '}
-        <Nav content={content} />{' '}
+        <nav className="nav" aria-label={content.navLabel}>
+          {spaced(
+            sections.map((id) => (
+              <a key={id} href={`${isHome ? '' : content.home}#${id}`} aria-current={id === current ? 'true' : undefined}>
+                <Icon name={id} />
+                {content.sections[id]}
+              </a>
+            )),
+          )}
+        </nav>{' '}
         <div className="header__side">
-          <LanguageLink className="header__lang" content={content} />{' '}
-          <a className="button header__cv" href={links.cv} download aria-label={content.cvLabel}>
-            CV
-          </a>
+          <LanguageLink className="header__lang" content={content} page={page} />{' '}
+          <CvButton className="button header__cv" content={content} />
         </div>
       </div>
     </header>

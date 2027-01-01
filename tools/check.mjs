@@ -1,6 +1,3 @@
-// Checks the built site in dist/ as search engines receive it: plain HTML, no JavaScript. No dependencies.
-//   node tools/check.mjs            files, anchors, images, texts and tags for search engines, both languages in step
-//   node tools/check.mjs --links    the same, plus every external link
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -8,13 +5,22 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../dist');
+const origin = 'https://reactnative.by/';
 const read = (file) => readFileSync(join(root, file), 'utf8');
 const errors = [];
 const all = (html, regex) => [...html.matchAll(regex)].map((match) => match[1]);
 
-const pages = Object.fromEntries(['index.html', 'en/index.html', '404.html'].map((file) => [file, read(file)]));
+const sitemap = read('sitemap.xml');
+const addresses = all(sitemap, /<loc>([^<]+)<\/loc>/g);
+const fileOf = (address) => `${address.slice(origin.length)}index.html`;
+const files = addresses.map(fileOf);
+const pages = Object.fromEntries([...files, '404.html'].map((file) => [file, read(file)]));
 const ids = (html) => all(html, /\sid="([^"]+)"/g);
 const external = (html) => all(html, /<a [^>]*href="(https?:[^"]+)"/g);
+
+for (const file of readdirSync(root, { recursive: true }).filter((name) => name.endsWith('index.html'))) {
+  if (!files.includes(file)) errors.push(`sitemap.xml: no entry for ${file}`);
+}
 
 for (const [file, html] of Object.entries(pages)) {
   const links = [
@@ -23,13 +29,11 @@ for (const [file, html] of Object.entries(pages)) {
   ];
   for (const link of new Set(links)) {
     if (/^(https?|mailto):/.test(link)) continue;
-    if (link.startsWith('#')) {
-      if (!ids(html).includes(link.slice(1))) errors.push(`${file}: no element with id for ${link}`);
-      continue;
-    }
-    let target = link.startsWith('/') ? join(root, link) : join(root, dirname(file), link);
+    const [path, anchor] = link.split('#');
+    let target = path ? join(root, path.startsWith('/') ? path : join(dirname(file), path)) : join(root, file);
     if (existsSync(target) && statSync(target).isDirectory()) target = join(target, 'index.html');
     if (!existsSync(target)) errors.push(`${file}: missing file ${link}`);
+    else if (anchor && !ids(readFileSync(target, 'utf8')).includes(anchor)) errors.push(`${file}: no element with id for ${link}`);
   }
   for (const [img] of html.matchAll(/<img [^>]*>/g)) {
     for (const attribute of ['alt', 'width', 'height']) {
@@ -38,31 +42,32 @@ for (const [file, html] of Object.entries(pages)) {
   }
   const repeated = ids(html).filter((id, index, list) => list.indexOf(id) !== index);
   if (repeated.length) errors.push(`${file}: repeated ids ${repeated.join(', ')}`);
-  // Zero means that the page was not pre-rendered and search engines would get an empty root.
   const headings = html.match(/<h1[ >]/g)?.length ?? 0;
   if (headings !== 1) errors.push(`${file}: ${headings} <h1> instead of 1`);
 }
 
-// The two languages must have the same sections, links, images and numbers of elements.
-const [ru, en] = [pages['index.html'], pages['en/index.html']];
 const outline = (html) => ({
   ids: ids(html).join(' '),
   'external links': external(html).join(' '),
   images: all(html, /<img src="([^"]+)"/g).join(' '),
   tags: all(html.replace(/<script type="application\/ld\+json">[^]*?<\/script>/g, ''), /<([a-z][a-z0-9]*)/g).join(' '),
 });
-const [ruOutline, enOutline] = [outline(ru), outline(en)];
-for (const key of Object.keys(ruOutline)) {
-  if (ruOutline[key] !== enOutline[key]) errors.push(`index.html and en/index.html differ in: ${key}`);
-}
-
-const sitemap = read('sitemap.xml');
 const languages = (html) => all(html, /<link rel="alternate" (hreflang="[^"]+" href="[^"]+")/g).join(' ');
-if (!languages(ru) || languages(ru) !== languages(en)) errors.push('index.html and en/index.html differ in: hreflang');
-for (const [file, html, address] of [['index.html', ru, 'https://reactnative.by/'], ['en/index.html', en, 'https://reactnative.by/en/']]) {
-  const canonical = all(html, /<link rel="canonical" href="([^"]+)"/g)[0];
-  if (canonical !== address) errors.push(`${file}: canonical is ${canonical}`);
-  if (!sitemap.includes(`<loc>${address}</loc>`)) errors.push(`sitemap.xml: no entry for ${file} (${address})`);
+
+for (const address of addresses) {
+  const file = fileOf(address);
+  const html = pages[file];
+  if (!file.startsWith('en/')) {
+    const twin = pages[`en/${file}`];
+    if (!twin) errors.push(`${file}: no English page`);
+    else {
+      const [ru, en] = [outline(html), outline(twin)];
+      for (const key of Object.keys(ru)) if (ru[key] !== en[key]) errors.push(`${file} and en/${file} differ in: ${key}`);
+      if (!languages(html) || languages(html) !== languages(twin)) errors.push(`${file} and en/${file} differ in: hreflang`);
+    }
+  }
+  const canonical = all(html, /<link rel="canonical" href="([^"]+)"/g);
+  if (canonical.join() !== address) errors.push(`${file}: canonical is ${canonical}`);
   for (const [name, tag] of [
     ['title', /<title>([^<]+)<\/title>/g],
     ['description', /<meta name="description" content="([^"]+)"/g],
@@ -80,31 +85,38 @@ for (const [file, html, address] of [['index.html', ru, 'https://reactnative.by/
   }
 }
 
-const size = (files) => files.reduce((sum, file) => sum + gzipSync(readFileSync(join(root, file))).length / 1024, 0);
-const scripts = readdirSync(join(root, 'assets')).filter((file) => file.endsWith('.js')).map((file) => `assets/${file}`);
-const screens = readdirSync(join(root, 'images/work')).filter((file) => file.endsWith('.avif')).map((file) => `images/work/${file}`);
-for (const [name, files, limit] of [
-  ['Russian page with styles', ['index.html'], 14],
-  ['English page with styles', ['en/index.html'], 14],
-  ['scripts before the page has loaded', scripts.filter((file) => ru.includes(file)), 3],
-  ['all scripts', scripts, 100],
-  ['font', ['fonts/onest.woff2'], 30],
-  ['heaviest project screen', [screens.sort((a, b) => size([b]) - size([a]))[0]], 50],
+for (const [name, tag] of [
+  ['title', /<title>([^<]+)<\/title>/g],
+  ['description', /<meta name="description" content="([^"]+)"/g],
 ]) {
-  console.log(`${size(files).toFixed(1).padStart(6)} KB of ${limit} KB  ${name}`);
-  if (size(files) > limit) errors.push(`${name}: ${size(files).toFixed(1)} KB, the limit is ${limit} KB`);
+  const texts = files.map((file) => all(pages[file], tag)[0]);
+  if (new Set(texts).size !== texts.length) errors.push(`two pages have the same ${name}`);
 }
 
-// Without these files the domain, or the access to Search Console and Yandex Webmaster, is lost.
+const size = (list) => list.reduce((sum, file) => sum + gzipSync(readFileSync(join(root, file))).length / 1024, 0);
+const heaviest = (list) => [list.sort((a, b) => size([b]) - size([a]))[0]];
+const inFolder = (folder, end) => readdirSync(join(root, folder)).filter((file) => file.endsWith(end)).map((file) => `${folder}/${file}`);
+const scripts = inFolder('assets', '.js');
+for (const [name, list, limit] of [
+  ['heaviest page with styles', heaviest([...files]), 14],
+  ['scripts before the page has loaded', scripts.filter((file) => pages['index.html'].includes(file)), 3],
+  ['all scripts', scripts, 100],
+  ['font', ['fonts/onest.woff2'], 30],
+  ['heaviest project screen', heaviest(inFolder('images/work', '.avif')), 50],
+  ['heaviest CV', heaviest(inFolder('.', '.pdf')), 200],
+]) {
+  console.log(`${size(list).toFixed(1).padStart(6)} KB of ${limit} KB  ${name}`);
+  if (size(list) > limit) errors.push(`${name}: ${list}, ${size(list).toFixed(1)} KB, the limit is ${limit} KB`);
+}
+
 if (read('CNAME').trim() !== 'reactnative.by') errors.push('CNAME: wrong domain');
-for (const file of ['robots.txt', 'google8553cad7d496743b.html', 'yandex_3800e1f486f4b704.html']) {
+for (const file of ['robots.txt', 'google8553cad7d496743b.html', 'yandex_3800e1f486f4b704.html', 'Evgen_Prushak_Fullstack.pdf']) {
   if (!existsSync(join(root, file))) errors.push(`missing file ${file}`);
 }
 
 if (process.argv.includes('--links')) {
-  // Some sites answer 403 or 999 to scripts but open normally in a browser, so those are shown, not failed.
   const headers = { 'user-agent': 'Mozilla/5.0' };
-  await Promise.all([...new Set(external(ru))].map(async (url) => {
+  await Promise.all([...new Set(files.flatMap((file) => external(pages[file])))].map(async (url) => {
     try {
       const { status } = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
       console.log(status, url);

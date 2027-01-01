@@ -1,9 +1,14 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import type { Row } from '../content/types';
+import { Link } from 'react-router';
+import { imageFile, images } from '../content/shared';
+import type { Content, Figure, ImageId, Row } from '../content/types';
 
 const icons = {
   out: <path d="M7 17 17 7M9 7h8v8" />,
-  down: <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />,
+  next: <path d="M5 12h14M13 6l6 6-6 6" />,
+  back: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  zoom: <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
   portfolio: (
     <>
       <rect x="7" y="3" width="10" height="18" rx="2.5" />
@@ -30,23 +35,45 @@ export function Icon({ name }: { name: keyof typeof icons }) {
   );
 }
 
-/** A link to another site. */
-export function External(props: ComponentProps<'a'>) {
-  return <a target="_blank" rel="noopener" {...props} />;
+export function External({ children, ...props }: ComponentProps<'a'>) {
+  return (
+    <a target="_blank" rel="noopener" {...props}>
+      {children} <Icon name="out" />
+    </a>
+  );
 }
 
-export function Section({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
+export function CvButton({ content, className = 'button' }: { content: Content; className?: string }) {
   return (
-    <section className="section wrap" id={id} aria-labelledby={`${id}-title`}>
+    <External className={className} href={content.cv} aria-label={content.cvLabel}>
+      CV
+    </External>
+  );
+}
+
+export function LanguageLink({ content, page, className }: { content: Content; page: string; className?: string }) {
+  const { home, lang, name } = content.other;
+  return (
+    <Link className={className} to={home + page} hrefLang={lang} lang={lang}>
+      {name}
+    </Link>
+  );
+}
+
+type SectionProps = { id: string; tab: string; title: ReactNode; children: ReactNode };
+
+export function Section({ id, tab, title, children }: SectionProps) {
+  return (
+    <section className="section wrap" id={id} data-tab={tab} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{title}</h2>
       {children}
     </section>
   );
 }
 
-export function Rows({ className, rows }: { className: string; rows: Row[] }) {
+export function Rows({ rows }: { rows: Row[] }) {
   return (
-    <dl className={className}>
+    <dl className="facts">
       {rows.map(([term, text], index) => (
         <div key={index}>
           <dt>{term}</dt>
@@ -57,29 +84,31 @@ export function Rows({ className, rows }: { className: string; rows: Row[] }) {
   );
 }
 
-type ScreenProps = Pick<ComponentProps<'img'>, 'fetchPriority' | 'loading'> & {
-  /** File name in public/images/work, without the size. */
-  name: string;
-  alt: string;
-  sizes: string;
-  wide?: boolean;
-};
-
-export function Screen({ name, sizes, wide, ...img }: ScreenProps) {
-  const file = `/images/work/${name}`;
-  const widths = wide ? [720, 1440] : [400, 600, 800];
-  const [width, height] = wide ? [1440, 900] : [800, 1000];
+export function Figures({ figures }: { figures: Figure[] }) {
   return (
-    <span className="screen">
-      <picture>
-        <source type="image/avif" srcSet={widths.map((w) => `${file}-${w}.avif ${w}w`).join(', ')} sizes={sizes} />
-        <img src={`${file}-${width}.webp`} width={width} height={height} {...img} />
-      </picture>
-    </span>
+    <ul className="figures">
+      {figures.map(([value, text]) => (
+        <li key={value}>
+          <strong>{value}</strong> <span>{text}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-/** Puts spaces between neighbouring links. Without them, search engines may read the labels as one word. */
+type PictureProps = Pick<ComponentProps<'img'>, 'alt' | 'fetchPriority' | 'loading'> & { image: ImageId; sizes: string };
+
+export function Picture({ image, sizes, ...img }: PictureProps) {
+  const { folder, widths, height } = images[image];
+  const sources = widths.map((width) => `/images/${folder}${image}-${width}.avif ${width}w`).join(', ');
+  return (
+    <picture>
+      <source type="image/avif" srcSet={sources} sizes={sizes} />
+      <img src={imageFile(image)} width={widths.at(-1)} height={height} {...img} />
+    </picture>
+  );
+}
+
 export function spaced(items: ReactElement[]): ReactNode[] {
   return items.flatMap((item, index) => (index > 0 ? [' ', item] : [item]));
 }

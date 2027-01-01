@@ -1,116 +1,106 @@
-import type { ProjectId, SkillId } from './types';
+import type { CaseId, Content, ImageId, SkillId } from './types';
 
-/** Everything that is the same in both languages. */
-
-export const links = {
-  telegram: 'https://t.me/angelmaximalist',
-  github: 'https://github.com/EvgenPrushk',
-  linkedin: 'https://www.linkedin.com/in/evgen-prushak-631025a0/',
-  instagram: 'https://www.instagram.com/angelmaximalist/',
-  cv: '/Evgen_Prushak_Fullstack.pdf',
-};
+export const origin = 'https://reactnative.by';
 
 export const email = 'ogmprushak@gmail.com';
 
-export type Project = {
-  id: ProjectId;
-  name: string;
-  /** Screen for the card at the top of the page. Projects without it have no card. */
-  tile?: string;
-  links: { href: string; label?: string }[];
-  /** File names in public/images/work, without the size. */
-  screens: string[];
-  /** The screens are 16:10 website shots, not 4:5 app screens. */
-  wide?: boolean;
-  stack?: string;
+export const links = {
+  telegram: 'https://t.me/angelmaximalist',
+  linkedin: 'https://www.linkedin.com/in/evgen-prushak-631025a0/',
+  github: 'https://github.com/EvgenPrushk',
+  code: 'https://github.com/EvgenPrushk/portfolio',
 };
 
-const appStore = 'App\u00a0Store';
-const googlePlay = 'Google\u00a0Play';
+const phone = { folder: 'work/', widths: [320, 480, 720, 960], height: 1536 };
+const website = { folder: 'work/', widths: [720, 1440], height: 900 };
 
-export const projects: Project[] = [
+export const images: Record<ImageId, { folder: string; widths: number[]; height: number }> = {
+  portrait: { folder: '', widths: [125, 250], height: 250 },
+  'dropp-home': phone,
+  'dropp-sale': phone,
+  'dropp-brand': phone,
+  'investgo-site': website,
+  'investgo-blog': website,
+  'investgo-posts': website,
+  'bk-club': phone,
+  'bk-order': phone,
+  'bk-offers': phone,
+  'bk-site-offers': website,
+  'bk-site-app': website,
+};
+
+export const isWebsite = (image: ImageId) => images[image] === website;
+
+export const imageFile = (image: ImageId) => {
+  const { folder, widths } = images[image];
+  return `/images/${folder}${image}-${widths.at(-1)}.webp`;
+};
+
+export type Case = {
+  id: CaseId;
+  name: string;
+  links: { href: string; label?: string }[];
+  cover: ImageId[];
+  shots: ImageId[];
+  stack: string;
+};
+
+export const appStore = 'App\u00a0Store';
+export const googlePlay = 'Google\u00a0Play';
+
+export const cases: Case[] = [
   {
     id: 'dropp-market',
     name: 'Dropp Market',
-    tile: 'dropp-home',
     links: [
       { href: 'https://apps.apple.com/us/app/id6741807175', label: appStore },
       { href: 'https://play.google.com/store/apps/details?id=com.droppmarket.app', label: googlePlay },
     ],
-    screens: ['dropp-sale', 'dropp-cart'],
-    stack: 'React Native, Reanimated, Zustand, AsyncStorage, Swift, Kotlin',
+    cover: ['dropp-home', 'dropp-sale', 'dropp-brand'],
+    shots: ['dropp-home', 'dropp-sale', 'dropp-brand'],
+    stack: 'React Native, Expo, TypeScript, Reanimated, Zustand, React Query, React Hook Form, Swift, Kotlin',
   },
   {
     id: 'investgo',
     name: 'InvestGo',
     links: [{ href: 'https://web.archive.org/web/20250108183247/https://investgo.ru/' }],
-    screens: ['investgo-site'],
-    wide: true,
-    stack: 'React, TypeScript, Recoil, Express, Sass, Webpack, Compression, React Datepicker',
+    cover: ['investgo-site'],
+    shots: ['investgo-site', 'investgo-blog', 'investgo-posts'],
+    stack: 'React, TypeScript, Recoil, Node.js, Express, Sass, Webpack',
   },
   {
-    id: 'burger-king-app',
+    id: 'burger-king',
     name: 'Burger King',
-    tile: 'burger-king-club',
     links: [
       { href: 'https://apps.apple.com/by/app/burger-king-belarus/id1449230126', label: appStore },
       { href: 'https://play.google.com/store/apps/details?id=com.tapston.burgerking', label: googlePlay },
+      { href: 'https://burger-king.by/', label: 'burger-king.by' },
+      { href: 'https://web.archive.org/web/20230803205215/https://burger-king.by/novinki-i-aktsii/' },
     ],
-    screens: ['burger-king-delivery', 'burger-king-promo'],
-    stack: 'React Native, Expo, Redux Toolkit, Reanimated, Formik, AsyncStorage',
-  },
-  {
-    id: 'burger-king-web',
-    name: 'Burger King',
-    links: [{ href: 'https://burger-king.by/', label: 'burger-king.by' }],
-    screens: [],
-    stack: 'Next.js, React, Redux, Formik, React Hook Form, Swiper, Day.js, React Code Input',
-  },
-  {
-    id: 'zoobazar',
-    name: 'Zoobazar',
-    tile: 'zoobazar-catalog',
-    links: [
-      { href: 'https://apps.apple.com/by/app/id6450260662', label: appStore },
-      { href: 'https://play.google.com/store/apps/details?id=com.zoobazar', label: googlePlay },
-    ],
-    screens: ['zoobazar-profile', 'zoobazar-delivery'],
-  },
-  {
-    id: 'easychamp',
-    name: 'EasyChamp',
-    links: [{ href: 'https://easychamp.com/', label: 'easychamp.com' }],
-    screens: [],
-    stack: 'React, Redux, Socket.IO, Styled Components, Framer Motion, Webpack, Jest',
+    cover: ['bk-site-offers', 'bk-club', 'bk-order'],
+    shots: ['bk-club', 'bk-order', 'bk-offers', 'bk-site-offers', 'bk-site-app'],
+    stack: 'React Native, Expo, Next.js, React, TypeScript, Redux Toolkit, Reanimated, Formik, React Hook Form',
   },
 ];
 
-/** `tech` is here when it needs no translation. */
-export const skills: { id: SkillId; tech?: string; usedIn: ProjectId[] }[] = [
-  {
-    id: 'react-native',
-    tech: 'React Native, Expo, Reanimated, Swift, Kotlin, MMKV, AsyncStorage, React Native Paper',
-    usedIn: ['dropp-market', 'burger-king-app'],
-  },
-  { id: 'architecture', usedIn: ['dropp-market', 'investgo'] },
-  { id: 'performance', usedIn: ['investgo', 'burger-king-web'] },
-  {
-    id: 'frontend',
-    tech: 'TypeScript, JavaScript, React, Next.js, HTML5, CSS3, Sass, Tailwind, Styled Components, MUI, Ant Design, Bootstrap, Motion, Storybook, Axios, Figma',
-    usedIn: ['burger-king-web', 'investgo', 'easychamp'],
-  },
+export const skills: { id: SkillId; tech: string; usedIn: (CaseId | 'easychamp')[] }[] = [
+  { id: 'react-native', tech: 'React Native, Expo, Reanimated, Swift, Kotlin', usedIn: ['dropp-market', 'burger-king'] },
+  { id: 'web', tech: 'TypeScript, React, Next.js, Sass, Webpack', usedIn: ['burger-king', 'investgo'] },
   {
     id: 'state',
-    tech: 'Redux Toolkit, Redux-Saga, Zustand, MobX, Effector, Recoil, Jotai, RxJS',
-    usedIn: ['dropp-market', 'burger-king-app', 'investgo'],
+    tech: 'Redux Toolkit, Zustand, Recoil, React Query, Formik, React Hook Form',
+    usedIn: ['dropp-market', 'burger-king', 'investgo'],
   },
-  {
-    id: 'backend',
-    tech: 'Node.js, Express, REST API, GraphQL, WebSocket, Stripe, Go, Java',
-    usedIn: ['investgo', 'easychamp'],
-  },
-  { id: 'databases', tech: 'SQL, Prisma, Firebase', usedIn: [] },
-  { id: 'testing', tech: 'Jest, Cypress, ESLint, Prettier, Husky', usedIn: ['easychamp'] },
-  { id: 'devops', tech: 'Docker, Linux, Git, GitLab CI/CD, Fastlane, Webpack, Vite', usedIn: [] },
-  { id: 'web3', tech: 'Solidity, Ethereum, Web3, Wagmi', usedIn: [] },
+  { id: 'backend', tech: 'Node.js, Express, Stripe, Socket.IO', usedIn: ['investgo', 'easychamp'] },
 ];
+
+export const casePath = (home: Content['home'], id: CaseId) => `${home}${id}/`;
+
+export const pageInfo = (content: Content, project?: Case) =>
+  project
+    ? {
+        path: casePath(content.home, project.id),
+        title: `${project.name}: ${content.cases[project.id].kind.toLowerCase()} — ${content.name}`,
+        description: content.cases[project.id].description,
+      }
+    : { path: content.home, title: content.title, description: content.description };

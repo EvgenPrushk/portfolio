@@ -9,7 +9,8 @@ export function mount(content: Content, loadOther: () => Promise<Content>) {
   const loadOnce = () =>
     (other ??= loadOther().catch(() => {
       other = undefined;
-      if (location.pathname === content.otherLanguage.href) location.reload();
+      const isEnglishPage = location.pathname.startsWith('/en/');
+      if (isEnglishPage !== (content.lang === 'en')) location.reload();
       return new Promise<never>(() => {});
     }));
 
@@ -21,7 +22,6 @@ export function mount(content: Content, loadOther: () => Promise<Content>) {
       </BrowserRouter>
     </StrictMode>
   );
-  // A built page already holds its HTML and React takes it over. In development the page starts empty.
   if (root.firstElementChild) {
     hydrateRoot(root, app, {
       onUncaughtError(error) {

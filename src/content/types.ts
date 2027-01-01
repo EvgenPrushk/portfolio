@@ -1,71 +1,78 @@
 import type { ReactNode } from 'react';
 
-export type SectionId = 'portfolio' | 'skills' | 'about' | 'contacts';
+export type SectionId = 'portfolio' | 'about' | 'skills' | 'contacts';
 
-export type ProjectId = 'dropp-market' | 'investgo' | 'burger-king-app' | 'burger-king-web' | 'zoobazar' | 'easychamp';
+export type CaseId = 'dropp-market' | 'investgo' | 'burger-king';
 
-export type SkillId =
-  | 'react-native'
-  | 'architecture'
-  | 'performance'
-  | 'frontend'
-  | 'state'
-  | 'backend'
-  | 'databases'
-  | 'testing'
-  | 'devops'
-  | 'web3';
+export type ImageId =
+  | 'portrait'
+  | 'dropp-home'
+  | 'dropp-sale'
+  | 'dropp-brand'
+  | 'investgo-site'
+  | 'investgo-blog'
+  | 'investgo-posts'
+  | 'bk-club'
+  | 'bk-order'
+  | 'bk-offers'
+  | 'bk-site-offers'
+  | 'bk-site-app';
 
-/** A row of a definition list. */
+export type SkillId = 'react-native' | 'web' | 'state' | 'backend';
+
 export type Row = [term: ReactNode, text: ReactNode];
 
-export type ProjectText = {
+export type Figure = [value: string, text: ReactNode];
+
+export type Shot = { alt: string; caption: ReactNode };
+
+export type Story = { title: ReactNode; text: ReactNode; figures?: Figure[]; note?: ReactNode };
+
+export type CaseText = {
   kind: string;
-  company: ReactNode;
-  period: ReactNode;
-  industry: string;
-  scale?: ReactNode;
-  /** For the card on the first screen. */
-  tile?: { scale: ReactNode; alt: string };
-  /** For a link that has no label in shared.ts. */
-  linkLabel?: ReactNode;
+  description: string;
   lead: ReactNode;
-  /** One text for each screen, in the same order as in shared.ts. */
-  alts: string[];
-  tasks: Row[];
-  result?: ReactNode;
-  /** How the skills section refers to the project, if not by its name. */
-  mention?: ReactNode;
+  result: ReactNode;
+  facts: Row[];
+  shots: Shot[];
+  shotsNote: ReactNode;
+  stories: Story[];
+  archive?: ReactNode;
 };
 
-/** Everything that differs between the languages. A missing text is a type error. */
+export type Product = { id: string; name: string; text: ReactNode; links: { href: string; label: string }[] };
+
+export type Job = { dates: ReactNode; name: string; place: string; text?: ReactNode; caseId?: CaseId; products?: Product[] };
+
 export type Content = {
-  lang: string;
+  lang: 'ru' | 'en';
+  home: '/' | '/en/';
   title: string;
-  home: string;
-  otherLanguage: { lang: string; href: string; name: string };
+  description: string;
+  shareDescription: string;
+  shareAlt: string;
+  other: { lang: 'ru' | 'en'; home: '/' | '/en/'; name: string };
   name: string;
-  role: ReactNode;
+  role: string;
   lead: ReactNode;
+  place: ReactNode;
+  cv: string;
+  cvLabel: string;
+  emailLink: string;
+  telegramLink: ReactNode;
   skipLink: string;
   navLabel: string;
   sections: Record<SectionId, string>;
-  telegramLink: ReactNode;
-  cvButton: string;
-  cvLabel: string;
-  results: { title: string; list: [number: string, what: string, project: ProjectId][]; totals: [number: string, what: string][] };
-  projectsNote: ReactNode;
-  facts: { company: string; period: string; industry: string; scale: string };
-  caseTitles: { tasks: string; result: string; stack: string };
-  projects: Record<ProjectId, ProjectText>;
+  readCase: string;
+  allCases: string;
+  nextCase: string;
+  stack: string;
+  zoom: string;
+  close: string;
+  cases: Record<CaseId, CaseText>;
+  about: { photoAlt: string; text: ReactNode; facts: Row[]; jobs: Job[] };
+  skills: Record<SkillId, ReactNode>;
   usedIn: ReactNode;
-  skills: Record<SkillId, { title: ReactNode; tech?: string }>;
-  approach: { title: ReactNode; list: [title: ReactNode, text: ReactNode][] };
-  about: {
-    photoAlt: string;
-    text: ReactNode;
-    facts: Row[];
-    jobs: { dates: ReactNode; name: string; place: string; text: ReactNode }[];
-  };
+  site: { title: string; text: ReactNode; figures: Figure[]; note: ReactNode; code: ReactNode };
   contactsNote: ReactNode;
 };

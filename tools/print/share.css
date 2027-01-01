@@ -1,0 +1,56 @@
+@font-face {
+  font-family: "Onest";
+  src: url("/fonts/onest.woff2") format("woff2");
+  font-weight: 400 700;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+main {
+  position: relative;
+  width: 1200px;
+  height: 630px;
+  padding: 72px;
+  overflow: hidden;
+  background: #0f1012;
+  color: #f3f4f5;
+  font-family: "Onest", sans-serif;
+}
+
+h1,
+.role {
+  max-width: 560px;
+  font-size: 68px;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+.role {
+  color: #a8aeb6;
+}
+
+.site {
+  position: absolute;
+  bottom: 72px;
+  color: #ffa200;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+img {
+  position: absolute;
+  top: 72px;
+  right: 72px;
+  width: 268px;
+  border-radius: 35px;
+}
+
+img:last-child {
+  top: 168px;
+  right: -88px;
+  box-shadow: 0 0 0 10px #0f1012;
+}
