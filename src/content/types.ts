@@ -30,6 +30,7 @@ export type Story = { title: ReactNode; text: ReactNode; figures?: Figure[]; not
 
 export type CaseText = {
   kind: string;
+  title: string;
   description: string;
   lead: ReactNode;
   result: ReactNode;

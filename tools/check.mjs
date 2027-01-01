@@ -110,7 +110,7 @@ for (const [name, list, limit] of [
 }
 
 if (read('CNAME').trim() !== 'reactnative.by') errors.push('CNAME: wrong domain');
-for (const file of ['robots.txt', 'google8553cad7d496743b.html', 'yandex_3800e1f486f4b704.html', 'Evgen_Prushak_Fullstack.pdf']) {
+for (const file of ['robots.txt', 'google8553cad7d496743b.html', 'yandex_3800e1f486f4b704.html', 'yandex_6ced71a66df86b47.html', 'indexnow.txt', 'Evgen_Prushak_Fullstack.pdf']) {
   if (!existsSync(join(root, file))) errors.push(`missing file ${file}`);
 }
 

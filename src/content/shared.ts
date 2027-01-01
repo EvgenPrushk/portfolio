@@ -100,7 +100,7 @@ export const pageInfo = (content: Content, project?: Case) =>
   project
     ? {
         path: casePath(content.home, project.id),
-        title: `${project.name}: ${content.cases[project.id].kind.toLowerCase()} — ${content.name}`,
+        title: `${project.name}: ${content.cases[project.id].title} — ${content.name}`,
         description: content.cases[project.id].description,
       }
     : { path: content.home, title: content.title, description: content.description };

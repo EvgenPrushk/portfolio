@@ -4,9 +4,9 @@ import type { Content } from './types';
 export const en: Content = {
   lang: 'en',
   home: '/en/',
-  title: 'Evgen Prushak — React Native Engineer',
+  title: 'Evgen Prushak — React Native Engineer in Minsk, Belarus',
   description:
-    'React Native engineer with more than five years of experience in mobile apps and web services. Burger King, Dropp Market, InvestGo: what was built and what changed.',
+    'React Native developer in Minsk, Belarus, with more than five years of experience in mobile apps and web services: Burger King, Dropp Market, InvestGo.',
   shareDescription: 'Mobile apps and web services: Burger King, Dropp Market, InvestGo. Projects, experience and contact details.',
   shareAlt: 'Evgen Prushak, React Native engineer. Screens of the Dropp Market and Burger King apps.',
   other: { lang: 'ru', home: '/', name: 'Русский' },
@@ -35,6 +35,7 @@ export const en: Content = {
   cases: {
     'dropp-market': {
       kind: 'Mobile app',
+      title: 'React Native mobile app',
       description:
         'How the support chat, passport forms, orders and home screen of the Dropp Market app were built with React Native and Swift.',
       lead: 'The app of an online store that brings together premium clothing and footwear from many boutiques.',
@@ -108,6 +109,7 @@ export const en: Content = {
     },
     investgo: {
       kind: 'Web service',
+      title: 'React and Node.js web service',
       description:
         'How the heaviest article on the InvestGo investment platform went from 2.7 to 0.6 seconds, and how the project moved to React 18 and webpack 5.',
       lead: 'An investment platform where people lend money to businesses.',
@@ -186,8 +188,9 @@ export const en: Content = {
     },
     'burger-king': {
       kind: 'Mobile app and website',
+      title: 'React Native app and website',
       description:
-        'The Burger King app and website in Belarus: menu, ordering, delivery, loyalty program, and card details that reach the server only encrypted.',
+        'The Burger King website and React Native app in Belarus: menu, ordering, delivery, loyalty program, and card details that reach the server only encrypted.',
       lead: (
         <>
           The app and the website of Burger&nbsp;King in Belarus: menu, coupons, ordering, delivery and the King&nbsp;Club loyalty

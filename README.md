@@ -17,6 +17,8 @@ visitors without JavaScript get the whole text.
 | `public/images/work/` | Project screens |
 | `public/fonts/OFL.txt` | The licence of Onest, also for the static files in `tools/print/` |
 | `public/google*.html`, `public/yandex_*.html` | Prove ownership to Google Search Console and Yandex Webmaster. Keep them, or access is lost |
+| `public/robots.txt` | Keeps the old address of the CV and links with tracking parameters out of search |
+| `public/indexnow.txt` | The key with which a deploy tells Yandex and Bing what has changed. It is public by design |
 | `tools/check.mjs` | Pre-publish check, with size limits |
 | `.github/workflows/deploy.yml` | Builds, checks and publishes every push to `main` |
 
@@ -70,7 +72,8 @@ npm run preview            # the built site, http://localhost:4173
 ## Publish
 
 Push to `main`. GitHub Actions builds and checks the site, puts it into the `gh-pages` branch, which GitHub Pages serves, and
-waits until https://reactnative.by serves the new version. If the build or a check fails, the live site stays as it was.
+waits until https://reactnative.by serves the new version. Then it sends the changed pages to Yandex, which shares them with
+Bing and the other IndexNow search engines. If the build or a check fails, the live site stays as it was.
 
 - Do not edit `gh-pages` by hand: the next push to `main` overwrites it.
 - https://reactnative.by/version.txt shows the commit that is live.

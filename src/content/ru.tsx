@@ -4,9 +4,9 @@ import type { Content } from './types';
 export const ru: Content = {
   lang: 'ru',
   home: '/',
-  title: 'Евгений Прушак — React Native-разработчик',
+  title: 'Евгений Прушак — React Native-разработчик в Минске',
   description:
-    'React Native-разработчик, больше пяти лет опыта в мобильных приложениях и веб-сервисах. Burger King, Dropp Market, InvestGo: что сделано и что изменилось.',
+    'React Native-разработчик из Минска, больше пяти лет опыта в мобильных приложениях и веб-сервисах. Burger King, Dropp Market, InvestGo: что сделано и что изменилось.',
   shareDescription: 'Мобильные приложения и веб-сервисы: Burger King, Dropp Market, InvestGo. Проекты, опыт и контакты.',
   shareAlt: 'Евгений Прушак, React Native-разработчик. Экраны приложений Dropp Market и Burger King.',
   other: { lang: 'en', home: '/en/', name: 'English' },
@@ -35,6 +35,7 @@ export const ru: Content = {
   cases: {
     'dropp-market': {
       kind: 'Мобильное приложение',
+      title: 'мобильное приложение на React Native',
       description:
         'Как сделаны чат поддержки, паспортные формы, заказы и главный экран приложения Dropp Market на React Native и Swift.',
       lead: <>Приложение онлайн-магазина, в&nbsp;котором собраны премиальные одежда и&nbsp;обувь из&nbsp;многих бутиков.</>,
@@ -111,6 +112,7 @@ export const ru: Content = {
     },
     investgo: {
       kind: 'Веб-сервис',
+      title: 'веб-сервис на React и Node.js',
       description:
         'Как самая тяжёлая статья инвестиционной платформы InvestGo стала открываться за 0,6 секунды вместо 2,7 и как проект перешёл на React 18 и webpack 5.',
       lead: <>Инвестиционная платформа, на&nbsp;которой люди дают займы бизнесу.</>,
@@ -194,8 +196,9 @@ export const ru: Content = {
     },
     'burger-king': {
       kind: 'Мобильное приложение и сайт',
+      title: 'приложение на React Native и сайт',
       description:
-        'Приложение и сайт Burger King в Беларуси: меню, заказ, доставка, программа лояльности и данные карт, которые попадают на сервер только зашифрованными.',
+        'Приложение на React Native и сайт Burger King в Беларуси: меню, заказ, доставка, программа лояльности и данные карт, которые попадают на сервер только зашифрованными.',
       lead: (
         <>
           Приложение и&nbsp;сайт Burger&nbsp;King в&nbsp;Беларуси: меню, купоны, заказ, доставка и&nbsp;программа лояльности
