@@ -10,6 +10,7 @@ visitors without JavaScript get the whole text.
 | `src/content/` | All texts: `ru.tsx`, `en.tsx`, `cv.tsx` for the CVs, and `shared.ts` for links, stacks and screens |
 | `src/App.tsx` | The routes: `/` and `/en/` for the home page, `/investgo/` and `/en/investgo/` for a case |
 | `src/components/` | `Home.tsx`, `CasePage.tsx`, the header and shared pieces |
+| `src/metrika.ts`, `src/components/Consent.tsx` | Ask the visitor, and count the visit in Yandex Metrica only after a yes |
 | `src/style.css` | All styles; colours, text sizes and spacing are variables at the top |
 | `src/render.tsx`, `tools/prerender.mjs` | Put the rendered pages, titles, share tags, structured data and styles into the built HTML, and write the sitemap |
 | `src/print.tsx`, `tools/print.mjs`, `tools/print/` | Make the CVs and the share images from the same texts |
@@ -36,6 +37,13 @@ visitors without JavaScript get the whole text.
 Until Onest arrives, the text is set in Arial or, on Android, in Roboto, both stretched to the metrics of Onest so that the text
 does not jump. Text widths use `--ch`, the width of "0" in Onest, for the same reason. After a change of the font, update these
 numbers in `src/style.css`.
+
+## Visit statistics
+
+Analytics cookies need the visitor's consent in Belarus, so Yandex Metrica starts only after the visitor presses "Allow". Before
+that, and after "Decline", nothing is sent to Yandex. The answer is kept in `localStorage` under `metrika`. The button in the
+footer asks again, and a refusal then removes the cookies of Metrica. Switching the language does not load a page, so
+`countPage()` in `src/App.tsx` reports it. The servers of Metrica are listed in the security policy of both templates.
 
 ## Develop
 

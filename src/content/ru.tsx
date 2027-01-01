@@ -375,7 +375,7 @@ export const ru: Content = {
     ),
     figures: [
       ['100', <>из&nbsp;100 в&nbsp;Lighthouse за&nbsp;скорость, доступность, качество кода и&nbsp;поиск</>],
-      ['267\u00a0КБ', <>весит первое посещение с&nbsp;телефона</>],
+      ['269\u00a0КБ', <>весит первое посещение с&nbsp;телефона</>],
       ['0,7\u00a0с', <>до&nbsp;первого текста на&nbsp;медленном&nbsp;4G</>],
     ],
     note: <>Замеры в&nbsp;январе&nbsp;2027 на&nbsp;рабочем сайте.</>,
@@ -387,4 +387,12 @@ export const ru: Content = {
       в&nbsp;Telegram.
     </>
   ),
+  consent: {
+    title: 'Статистика посещений',
+    text: <>Можно посчитать ваш визит в&nbsp;Яндекс&nbsp;Метрике? Она сохранит cookie, а&nbsp;я&nbsp;увижу, какие страницы и&nbsp;ссылки открывают.</>,
+    details: { href: 'https://yandex.ru/support/metrica/ru/code/data-collected', label: 'Что собирает Метрика' },
+    allow: 'Разрешить',
+    decline: 'Отказаться',
+    settings: 'Настройки cookie',
+  },
 };

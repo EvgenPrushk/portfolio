@@ -359,7 +359,7 @@ export const en: Content = {
     ),
     figures: [
       ['100', 'of 100 in Lighthouse for performance, accessibility, best practices and search'],
-      ['267\u00a0KB', 'for the first visit on a phone'],
+      ['269\u00a0KB', 'for the first visit on a phone'],
       ['0.7\u00a0s', 'to the first text on a slow 4G connection'],
     ],
     note: 'Measured in January 2027 on the live site.',
@@ -371,4 +371,12 @@ export const en: Content = {
       Telegram.
     </>
   ),
+  consent: {
+    title: 'Visit statistics',
+    text: 'May Yandex Metrica count your visit? It saves cookies and shows me which pages and links people open.',
+    details: { href: 'https://yandex.com/support/metrica/en/code/data-collected', label: 'What Metrica collects' },
+    allow: 'Allow',
+    decline: 'Decline',
+    settings: 'Cookie settings',
+  },
 };

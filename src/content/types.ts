@@ -76,4 +76,12 @@ export type Content = {
   usedIn: ReactNode;
   site: { title: string; text: ReactNode; figures: Figure[]; note: ReactNode; code: ReactNode };
   contactsNote: ReactNode;
+  consent: {
+    title: string;
+    text: ReactNode;
+    details: { href: string; label: string };
+    allow: string;
+    decline: string;
+    settings: string;
+  };
 };
