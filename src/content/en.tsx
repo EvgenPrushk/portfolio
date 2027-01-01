@@ -109,9 +109,9 @@ export const en: Content = {
     investgo: {
       kind: 'Web service',
       description:
-        'How the heaviest page of the InvestGo investment platform went from 2.7 to 0.6 seconds, and how the project moved to React 18 and webpack 5.',
+        'How the heaviest article on the InvestGo investment platform went from 2.7 to 0.6 seconds, and how the project moved to React 18 and webpack 5.',
       lead: 'An investment platform where people lend money to businesses.',
-      result: <>The heaviest page opens in 0.6&nbsp;s instead of 2.7&nbsp;s</>,
+      result: <>The heaviest article opens in 0.6&nbsp;s instead of 2.7&nbsp;s</>,
       facts: [
         ['Company', 'InvestGo, Moscow'],
         [
@@ -141,7 +141,7 @@ export const en: Content = {
       shotsNote: 'The home page comes from the Web Archive, because the site no longer works. The blog pages are rendered from the project’s code.',
       stories: [
         {
-          title: 'Articles open two seconds faster',
+          title: 'Articles open up to two seconds faster',
           text: (
             <>
               Illustrations loaded as large PNG and JPEG files, up to 2.6&nbsp;MB per article. I&nbsp;converted 240&nbsp;images to
@@ -356,7 +356,7 @@ export const en: Content = {
     ),
     figures: [
       ['100', 'of 100 in Lighthouse for performance, accessibility, best practices and search'],
-      ['264\u00a0KB', 'for the first visit on a phone'],
+      ['267\u00a0KB', 'for the first visit on a phone'],
       ['0.7\u00a0s', 'to the first text on a slow 4G connection'],
     ],
     note: 'Measured in January 2027 on the live site.',
