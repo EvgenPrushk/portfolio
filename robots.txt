@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /Evgen_Prushak_Fullstack.pdf
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&ysclid&gclid&fbclid
 
 Sitemap: https://reactnative.by/sitemap.xml
