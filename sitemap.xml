@@ -7,9 +7,45 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/"/>
   </url>
   <url>
+    <loc>https://reactnative.by/dropp-market/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/dropp-market/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/dropp-market/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/dropp-market/"/>
+  </url>
+  <url>
+    <loc>https://reactnative.by/investgo/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/investgo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/investgo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/investgo/"/>
+  </url>
+  <url>
+    <loc>https://reactnative.by/burger-king/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/burger-king/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/burger-king/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/burger-king/"/>
+  </url>
+  <url>
     <loc>https://reactnative.by/en/</loc>
     <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/"/>
+  </url>
+  <url>
+    <loc>https://reactnative.by/en/dropp-market/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/dropp-market/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/dropp-market/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/dropp-market/"/>
+  </url>
+  <url>
+    <loc>https://reactnative.by/en/investgo/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/investgo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/investgo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/investgo/"/>
+  </url>
+  <url>
+    <loc>https://reactnative.by/en/burger-king/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/burger-king/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/burger-king/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/burger-king/"/>
   </url>
 </urlset>
