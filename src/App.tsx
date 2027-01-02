@@ -1,24 +1,35 @@
-import { use, useEffect, useState, ViewTransition } from 'react';
+import { use, useEffect, useRef, useState, ViewTransition } from 'react';
 import { Route, Routes, useParams } from 'react-router';
 import { CasePage } from './components/CasePage';
 import { Consent } from './components/Consent';
 import { Header } from './components/Header';
 import { Home } from './components/Home';
+import { TextPage } from './components/TextPage';
 import { LanguageLink } from './components/ui';
-import { cases, origin, pageInfo } from './content/shared';
+import { articles, cases, cookieText, isCase, origin, pageInfo, pagePath } from './content/shared';
 import type { Content } from './content/types';
 import { countPage, savedChoice, saveChoice, startMetrika, type Choice } from './metrika';
+import type { Texts } from './texts';
 
 type LoadContent = () => Promise<Content>;
 
-function Page({ source }: { source: Content | LoadContent }) {
+const pages = [...cases, cookieText, ...articles];
+
+function Main({ page, content, texts }: { page?: (typeof pages)[number]; content: Content; texts: Texts }) {
+  if (!page) return <Home content={content} />;
+  if (isCase(page)) return <CasePage project={page} content={content} />;
+  return <TextPage page={page} content={content} Body={texts[`${content.lang}/${page.id}`]} />;
+}
+
+function Page({ source, texts }: { source: Content | LoadContent; texts: Texts }) {
   const content = typeof source === 'function' ? use(source()) : source;
   const { id } = useParams();
-  const project = cases.find((item) => item.id === id);
-  const page = project ? `${project.id}/` : '';
-  const { title, path } = pageInfo(content, project);
+  const page = pages.find((item) => item.id === id);
+  const address = page ? `${page.id}/` : '';
+  const { title, path } = pageInfo(content, page);
   const [announcement, setAnnouncement] = useState('');
   const [question, setQuestion] = useState<'first' | 'again'>();
+  const settings = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (document.title === title) return;
@@ -35,8 +46,12 @@ function Page({ source }: { source: Content | LoadContent }) {
     if (!choice) setQuestion('first');
   }, []);
 
-  const answer = (choice: Choice) => {
+  const close = () => {
+    if (question === 'again') settings.current!.focus({ preventScroll: true });
     setQuestion(undefined);
+  };
+  const answer = (choice: Choice) => {
+    close();
     saveChoice(choice);
   };
 
@@ -48,31 +63,36 @@ function Page({ source }: { source: Content | LoadContent }) {
       <p className="visually-hidden" role="status">
         {announcement}
       </p>
-      {question && <Consent content={content} autoFocus={question === 'again'} onAnswer={answer} />}
-      <Header content={content} page={page} />
-      <main id="main">{project ? <CasePage project={project} content={content} /> : <Home content={content} />}</main>
+      {question && (
+        <Consent key={question} content={content} isFirst={question === 'first'} onAnswer={answer} onClose={close} />
+      )}
+      <Header content={content} page={address} fixedTab={page && isCase(page) ? 'portfolio' : undefined} />
+      <main id="main">
+        <Main page={page} content={content} texts={texts} />
+      </main>
       <footer className="footer">
         <div className="wrap footer__row">
           <p>© {content.name}</p>
-          <button className="footer__consent" type="button" onClick={() => setQuestion('again')}>
+          <a href={pagePath(content.home, cookieText.id)}>{content.consent.about}</a>
+          <button className="footer__consent" type="button" ref={settings} onClick={() => setQuestion('again')}>
             {content.consent.settings}
           </button>
-          <LanguageLink content={content} page={page} />
+          <LanguageLink content={content} page={address} />
         </div>
       </footer>
     </>
   );
 }
 
-export function App({ content, loadOther }: { content: Content; loadOther?: LoadContent }) {
+export function App({ content, loadOther, texts }: { content: Content; loadOther?: LoadContent; texts: Texts }) {
   return (
     <ViewTransition>
       <Routes>
-        <Route path={content.home} element={<Page source={content} />} />
-        <Route path={`${content.home}:id/`} element={<Page source={content} />} />
-        {loadOther && <Route path={content.other.home} element={<Page source={loadOther} />} />}
-        {loadOther && <Route path={`${content.other.home}:id/`} element={<Page source={loadOther} />} />}
-        <Route path="*" element={<Page source={content} />} />
+        <Route path={content.home} element={<Page source={content} texts={texts} />} />
+        <Route path={`${content.home}:id/`} element={<Page source={content} texts={texts} />} />
+        {loadOther && <Route path={content.other.home} element={<Page source={loadOther} texts={texts} />} />}
+        {loadOther && <Route path={`${content.other.home}:id/`} element={<Page source={loadOther} texts={texts} />} />}
+        <Route path="*" element={<Page source={content} texts={texts} />} />
       </Routes>
     </ViewTransition>
   );

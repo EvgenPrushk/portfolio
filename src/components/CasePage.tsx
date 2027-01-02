@@ -1,25 +1,75 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { casePath, cases, imageFile, isWebsite, links, type Case } from '../content/shared';
-import type { Content, ImageId, Shot } from '../content/types';
-import { CvButton, External, Figures, Icon, Picture, Rows, spaced } from './ui';
+import { cases, imageFile, isWebsite, pagePath, type Case } from '../content/shared';
+import type { Content, ImageId } from '../content/types';
+import { ContactLink, CvButton, External, Figures, Icon, Picture, Rows, spaced } from './ui';
 
 const sizes = {
   phone: '(min-width: 1328px) 372px, (min-width: 720px) 29vw, 74vw',
   website: '(min-width: 1328px) 1212px, 92vw',
 };
 
-function Zoom({ image, shot, content, onClose }: { image: ImageId; shot: Shot; content: Content; onClose: () => void }) {
+type ZoomProps = {
+  project: Case;
+  content: Content;
+  image: ImageId;
+  onChange: (image: ImageId) => void;
+  onClose: () => void;
+};
+
+function Zoom({ project, content, image, onChange, onClose }: ZoomProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const touchStart = useRef(0);
+  const { shots } = project;
+  const index = shots.indexOf(image);
+  const { alt } = content.cases[project.id].shots[index];
+
   useEffect(() => {
     if (!dialog.current!.open) dialog.current!.showModal();
   }, []);
+
+  const turn = (step: number) => {
+    dialog.current!.scrollTo(0, 0);
+    onChange(shots[(index + step + shots.length) % shots.length]);
+  };
+  const swipe = (distance: number) => {
+    const { scrollWidth, clientWidth } = dialog.current!;
+    if (scrollWidth === clientWidth && visualViewport!.scale === 1 && Math.abs(distance) > 50) turn(distance < 0 ? 1 : -1);
+  };
+
   return (
-    <dialog className="zoom" ref={dialog} aria-label={shot.alt} onClose={onClose} onClick={() => dialog.current!.close()}>
-      <button className="button zoom__close" type="button">
-        <Icon name="close" /> {content.close}
-      </button>
-      <span className={isWebsite(image) ? 'screen screen--website' : 'screen'}>
-        <Picture image={image} alt={shot.alt} sizes={isWebsite(image) ? '100vw' : '(min-width: 720px) 62vh, 100vw'} />
+    <dialog
+      className="zoom"
+      ref={dialog}
+      aria-label={alt}
+      onClose={onClose}
+      onClick={() => dialog.current!.close()}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowLeft') turn(-1);
+        if (event.key === 'ArrowRight') turn(1);
+      }}
+      onTouchStart={(event) => {
+        touchStart.current = event.touches[0].clientX;
+      }}
+      onTouchEnd={(event) => swipe(event.changedTouches[0].clientX - touchStart.current)}
+    >
+      <div className="zoom__bar">
+        <button className="button" type="button">
+          <Icon name="close" /> {content.close}
+        </button>
+        <div className="zoom__pages" onClick={(event) => event.stopPropagation()}>
+          <button className="button" type="button" aria-label={content.previousShot} onClick={() => turn(-1)}>
+            <Icon name="back" />
+          </button>
+          <span role="status">
+            {index + 1} / {shots.length}
+          </span>
+          <button className="button" type="button" aria-label={content.nextShot} onClick={() => turn(1)}>
+            <Icon name="next" />
+          </button>
+        </div>
+      </div>
+      <span className={isWebsite(image) ? 'screen screen--website' : 'screen'} key={image}>
+        <Picture image={image} alt={alt} sizes={isWebsite(image) ? '100vw' : '(min-width: 720px) 62vh, 100vw'} />
       </span>
     </dialog>
   );
@@ -65,9 +115,10 @@ function Gallery({ project, content }: { project: Case; content: Content }) {
       <p className="note">{shotsNote}</p>
       {zoomed && (
         <Zoom
-          image={zoomed}
-          shot={shots[project.shots.indexOf(zoomed)]}
+          project={project}
           content={content}
+          image={zoomed}
+          onChange={setZoomed}
           onClose={() => setZoomed(undefined)}
         />
       )}
@@ -118,12 +169,9 @@ export function CasePage({ project, content }: { project: Case; content: Content
       </section>
       <div className="case__end">
         <div className="buttons">
-          <External className="button button--primary" href={links.telegram}>
-            {content.telegramLink}
-          </External>{' '}
-          <CvButton content={content} />
+          <ContactLink className="button button--primary" contact={content.mainContact} /> <CvButton content={content} />
         </div>
-        <a className="link" href={casePath(content.home, next.id)}>
+        <a className="link" href={pagePath(content.home, next.id)}>
           {content.nextCase} {next.name} <Icon name="next" />
         </a>
       </div>

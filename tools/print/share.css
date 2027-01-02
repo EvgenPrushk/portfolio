@@ -33,6 +33,10 @@ h1,
   color: #a8aeb6;
 }
 
+.text h1 {
+  max-width: none;
+}
+
 .site {
   position: absolute;
   bottom: 72px;
@@ -49,8 +53,15 @@ img {
   border-radius: 35px;
 }
 
-img:last-child {
+img + img {
   top: 168px;
   right: -88px;
   box-shadow: 0 0 0 10px #0f1012;
+}
+
+.website {
+  top: 140px;
+  right: -260px;
+  width: 860px;
+  border-radius: 20px;
 }

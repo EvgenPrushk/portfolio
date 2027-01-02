@@ -46,12 +46,16 @@ for (const [file, html] of Object.entries(pages)) {
   if (headings !== 1) errors.push(`${file}: ${headings} <h1> instead of 1`);
 }
 
-const outline = (html) => ({
-  ids: ids(html).join(' '),
-  'external links': external(html).join(' '),
-  images: all(html, /<img src="([^"]+)"/g).join(' '),
-  tags: all(html.replace(/<script type="application\/ld\+json">[^]*?<\/script>/g, ''), /<([a-z][a-z0-9]*)/g).join(' '),
-});
+const contactLink = /<a [^>]*href="(?:mailto:|https:\/\/t\.me\/|https:\/\/www\.linkedin\.com\/)[^]*?<\/a>/g;
+const outline = (page) => {
+  const html = page.replace(contactLink, '').replace(/<script type="application\/ld\+json">[^]*?<\/script>/g, '');
+  return {
+    ids: ids(html).join(' '),
+    'external links': external(html).join(' ').replaceAll('yandex.com/', 'yandex.ru/').replaceAll('/en/', '/ru/'),
+    images: all(html, /<img src="([^"]+)"/g).join(' '),
+    tags: all(html, /<([a-z][a-z0-9]*)/g).join(' '),
+  };
+};
 const languages = (html) => all(html, /<link rel="alternate" (hreflang="[^"]+" href="[^"]+")/g).join(' ');
 
 for (const address of addresses) {
@@ -79,6 +83,8 @@ for (const address of addresses) {
   }
   if (/<meta name="robots"[^>]*noindex/.test(html)) errors.push(`${file}: closed from search engines`);
   all(html, /<script type="application\/ld\+json">([^]*?)<\/script>/g).forEach((json) => JSON.parse(json));
+  const shareImage = all(html, /<meta property="og:image" content="https:\/\/reactnative\.by\/([^"]+)"/g)[0] ?? '';
+  if (!existsSync(join(root, shareImage))) errors.push(`${file}: missing share image ${shareImage}`);
   const style = all(html, /<style>([^]*?)<\/style>/g)[0] ?? '';
   if (!html.includes(`style-src 'sha256-${createHash('sha256').update(style).digest('base64')}'`)) {
     errors.push(`${file}: the security policy blocks the styles`);
@@ -97,10 +103,12 @@ const size = (list) => list.reduce((sum, file) => sum + gzipSync(readFileSync(jo
 const heaviest = (list) => [list.sort((a, b) => size([b]) - size([a]))[0]];
 const inFolder = (folder, end) => readdirSync(join(root, folder)).filter((file) => file.endsWith(end)).map((file) => `${folder}/${file}`);
 const scripts = inFolder('assets', '.js');
+const textScripts = scripts.filter((file) => /\.(ru|en)-/.test(file));
 for (const [name, list, limit] of [
   ['heaviest page with styles', heaviest([...files]), 14],
   ['scripts before the page has loaded', scripts.filter((file) => pages['index.html'].includes(file)), 3],
-  ['all scripts', scripts, 100],
+  ['scripts of a first visit', scripts.filter((file) => !textScripts.includes(file)), 102],
+  ['heaviest text', heaviest([...textScripts]), 5],
   ['font', ['fonts/onest.woff2'], 30],
   ['heaviest project screen', heaviest(inFolder('images/work', '.avif')), 50],
   ['heaviest CV', heaviest(inFolder('.', '.pdf')), 200],

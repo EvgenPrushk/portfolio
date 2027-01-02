@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { cvs, type CvText } from './content/cv';
-import { email, imageFile, links } from './content/shared';
+import { articles, cases, email, imageFile, isCase, isWebsite, links, shareImage, type Case, type TextInfo } from './content/shared';
+import type { Content } from './content/types';
 
 function Cv({ cv, phone }: { cv: CvText; phone?: string }) {
   const { content, titles } = cv;
@@ -24,6 +25,7 @@ function Cv({ cv, phone }: { cv: CvText; phone?: string }) {
               </a>
             ))}
             <span>{cv.city}</span>
+            <span>{content.terms}</span>
           </p>
         </div>
         <img src={imageFile('portrait')} alt={content.about.photoAlt} />
@@ -37,16 +39,24 @@ function Cv({ cv, phone }: { cv: CvText; phone?: string }) {
         {cv.jobs.map((job) => (
           <article key={job.name}>
             <h3>
-              {job.name}, {job.place} <span>{job.dates}</span>
+              {[cv.position, job.name, job.place].filter(Boolean).join(', ')} <span>{job.dates}</span>
             </h3>
-            <p className="position">{cv.position}</p>
             <ul>
               {job.points.map((point, index) => (
                 <li key={index}>{point}</li>
               ))}
             </ul>
+            {job.stack && <p className="stack">{job.stack}</p>}
           </article>
         ))}
+      </section>
+      <section>
+        <h2>{titles.otherProjects}</h2>
+        <ul>
+          {cv.otherProjects.map((project, index) => (
+            <li key={index}>{project}</li>
+          ))}
+        </ul>
       </section>
       <section>
         <h2>{titles.skills}</h2>
@@ -75,36 +85,42 @@ function Cv({ cv, phone }: { cv: CvText; phone?: string }) {
   );
 }
 
-function ShareCard({ cv }: { cv: CvText }) {
-  const { content } = cv;
+function ShareCard({ content, page }: { content: Content; page?: Case | TextInfo }) {
+  const isText = page && !isCase(page);
+  const shots = page ? (isCase(page) ? page.shareShots : []) : (['dropp-home', 'bk-club'] as const);
   return (
-    <main>
+    <main className={isText ? 'text' : undefined}>
       <div>
-        <h1>{content.name}</h1>
-        <p className="role">{content.role}</p>
-        <p className="site">reactnative.by</p>
+        <h1>{page ? (isCase(page) ? page.name : content.texts[page.id].title) : content.name}</h1>
+        {!isText && <p className="role">{page ? content.cases[page.id].kind : content.role}</p>}
+        <p className="site">{page ? `${content.name}, reactnative.by` : 'reactnative.by'}</p>
       </div>
-      <img src={imageFile('dropp-home')} alt="" />
-      <img src={imageFile('bk-club')} alt="" />
+      {shots.map((image) => (
+        <img key={image} className={isWebsite(image) ? 'website' : undefined} src={imageFile(image)} alt="" />
+      ))}
     </main>
   );
 }
 
-const page = (cv: CvText, kind: 'cv' | 'share', body: string) => `<!DOCTYPE html>
-<html lang="${cv.content.lang}">
+const page = (content: Content, kind: 'cv' | 'share', body: string) => `<!DOCTYPE html>
+<html lang="${content.lang}">
   <head>
     <meta charset="UTF-8">
-    <title>${cv.content.name}: ${cv.content.role.replaceAll('\u00a0', ' ')}, CV</title>
+    <title>${content.name}: ${content.role.replaceAll('\u00a0', ' ')}, CV</title>
     <link rel="stylesheet" href="/${kind}.css">
   </head>
   <body>${body}</body>
 </html>`;
 
-export const documents = (phone?: string) => cvs.flatMap((cv) => [
-  { kind: 'cv', file: cv.content.cv.slice(1), html: page(cv, 'cv', renderToStaticMarkup(<Cv cv={cv} phone={phone} />)) },
-  {
-    kind: 'share',
-    file: `images/og-${cv.content.lang}.jpg`,
-    html: page(cv, 'share', renderToStaticMarkup(<ShareCard cv={cv} />)),
-  },
-]);
+export const documents = (phone?: string) =>
+  cvs.flatMap((cv) => {
+    const { content } = cv;
+    return [
+      { kind: 'cv', file: content.cv.slice(1), html: page(content, 'cv', renderToStaticMarkup(<Cv cv={cv} phone={phone} />)) },
+      ...[undefined, ...cases, ...articles].map((item) => ({
+        kind: 'share',
+        file: shareImage(content, item).slice(1),
+        html: page(content, 'share', renderToStaticMarkup(<ShareCard content={content} page={item} />)),
+      })),
+    ];
+  });

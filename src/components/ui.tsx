@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { Link } from 'react-router';
-import { imageFile, images } from '../content/shared';
-import type { Content, Figure, ImageId, Row } from '../content/types';
+import { imageFile, images, type TextInfo } from '../content/shared';
+import type { Contact, Content, Figure, ImageId, Row } from '../content/types';
 
 const icons = {
   out: <path d="M7 17 17 7M9 7h8v8" />,
@@ -43,6 +43,22 @@ export function External({ children, ...props }: ComponentProps<'a'>) {
   );
 }
 
+export function ContactLink({ contact, className }: { contact: Contact; className: string }) {
+  const { href, label } = contact;
+  if (href.startsWith('http')) {
+    return (
+      <External className={className} href={href}>
+        {label}
+      </External>
+    );
+  }
+  return (
+    <a className={className} href={href}>
+      {label}
+    </a>
+  );
+}
+
 export function CvButton({ content, className = 'button' }: { content: Content; className?: string }) {
   return (
     <External className={className} href={content.cv} aria-label={content.cvLabel}>
@@ -57,6 +73,15 @@ export function LanguageLink({ content, page, className }: { content: Content; p
     <Link className={className} to={home + page} hrefLang={lang} lang={lang}>
       {name}
     </Link>
+  );
+}
+
+export function TextDate({ page, content }: { page: TextInfo; content: Content }) {
+  const format = new Intl.DateTimeFormat(content.lang === 'en' ? 'en-GB' : 'ru', { dateStyle: 'long', timeZone: 'UTC' });
+  return (
+    <time dateTime={page.date} suppressHydrationWarning>
+      {format.format(new Date(page.date))}
+    </time>
   );
 }
 

@@ -4,6 +4,8 @@ export type SectionId = 'portfolio' | 'about' | 'skills' | 'contacts';
 
 export type CaseId = 'dropp-market' | 'investgo' | 'burger-king';
 
+export type TextId = 'cookie' | 'reanimated-jest-worker-id';
+
 export type ImageId =
   | 'portrait'
   | 'dropp-home'
@@ -18,7 +20,7 @@ export type ImageId =
   | 'bk-site-offers'
   | 'bk-site-app';
 
-export type SkillId = 'react-native' | 'web' | 'state' | 'backend';
+export type SkillId = 'react-native' | 'web' | 'state' | 'backend' | 'tests';
 
 export type Row = [term: ReactNode, text: ReactNode];
 
@@ -41,9 +43,11 @@ export type CaseText = {
   archive?: ReactNode;
 };
 
+export type Contact = { href: string; label: ReactNode };
+
 export type Product = { id: string; name: string; text: ReactNode; links: { href: string; label: string }[] };
 
-export type Job = { dates: ReactNode; name: string; place: string; text?: ReactNode; caseId?: CaseId; products?: Product[] };
+export type Job = { id?: string; dates: ReactNode; name: string; place: string; text?: ReactNode; caseId?: CaseId; products?: Product[] };
 
 export type Content = {
   lang: 'ru' | 'en';
@@ -57,10 +61,12 @@ export type Content = {
   role: string;
   lead: ReactNode;
   place: ReactNode;
+  terms: string;
   cv: string;
   cvLabel: string;
-  emailLink: string;
-  telegramLink: ReactNode;
+  mainContact: Contact;
+  otherContact: Contact;
+  networks: Contact[];
   skipLink: string;
   navLabel: string;
   sections: Record<SectionId, string>;
@@ -70,8 +76,13 @@ export type Content = {
   stack: string;
   zoom: string;
   close: string;
+  previousShot: string;
+  nextShot: string;
   cases: Record<CaseId, CaseText>;
-  about: { photoAlt: string; text: ReactNode; facts: Row[]; jobs: Job[] };
+  articles: string;
+  texts: Record<TextId, { title: string; description: string }>;
+  about: { photoAlt: string; text: ReactNode; otherProjects: ReactNode; facts: Row[]; jobs: Job[] };
+  staffApp: string;
   skills: Record<SkillId, ReactNode>;
   usedIn: ReactNode;
   site: { title: string; text: ReactNode; figures: Figure[]; note: ReactNode; code: ReactNode };
@@ -79,9 +90,10 @@ export type Content = {
   consent: {
     title: string;
     text: ReactNode;
-    details: { href: string; label: string };
+    details: string;
     allow: string;
     decline: string;
+    about: string;
     settings: string;
   };
 };

@@ -8,8 +8,9 @@ visitors without JavaScript get the whole text.
 | --- | --- |
 | `index.html`, `en/index.html` | Templates of the Russian and English pages |
 | `src/content/` | All texts: `ru.tsx`, `en.tsx`, `cv.tsx` for the CVs, and `shared.ts` for links, stacks and screens |
-| `src/App.tsx` | The routes: `/` and `/en/` for the home page, `/investgo/` and `/en/investgo/` for a case |
-| `src/components/` | `Home.tsx`, `CasePage.tsx`, the header and shared pieces |
+| `src/texts/` | Long texts, one file per language: the cookie page and the articles. A browser loads one only when it is opened |
+| `src/App.tsx` | The routes: `/` and `/en/` for the home page, `/investgo/` and `/en/investgo/` for a case, `/cookie/` for a text |
+| `src/components/` | `Home.tsx`, `CasePage.tsx`, `TextPage.tsx`, the header and shared pieces |
 | `src/metrika.ts`, `src/components/Consent.tsx` | Ask the visitor, and count the visit in Yandex Metrica only after a yes |
 | `src/style.css` | All styles; colours, text sizes and spacing are variables at the top |
 | `src/render.tsx`, `tools/prerender.mjs` | Put the rendered pages, titles, share tags, structured data and styles into the built HTML, and write the sitemap |
@@ -41,9 +42,15 @@ numbers in `src/style.css`.
 ## Visit statistics
 
 Analytics cookies need the visitor's consent in Belarus, so Yandex Metrica starts only after the visitor presses "Allow". Before
-that, and after "Decline", nothing is sent to Yandex. The answer is kept in `localStorage` under `metrika`. The button in the
-footer asks again, and a refusal then removes the cookies of Metrica. Switching the language does not load a page, so
-`countPage()` in `src/App.tsx` reports it. The servers of Metrica are listed in the security policy of both templates.
+that, and after "Decline", nothing is sent to Yandex. The question waits while it would cover the main button of the first screen.
+
+The answer and its date are kept in `localStorage` under `metrika`. It is valid for a year, or until the cookie page changes: after
+a change in substance, set a new date in `cookieText` in `src/content/shared.ts`, and the site asks everybody again. The button in
+the footer asks at any time. A refusal stops Metrica and removes its cookies without loading the page again. `stopMetrika()` also
+empties the queue, or a visit is sent after the refusal when the script of Metrica is still loading.
+
+Switching the language does not load a page, so `countPage()` in `src/App.tsx` reports it. The servers of Metrica are listed in the
+security policy of both templates.
 
 ## Develop
 
@@ -71,6 +78,11 @@ npm run preview            # the built site, http://localhost:4173
   phone number is not in the code, because this repository is public.
 - To add a case, add its id to `CaseId` in `src/content/types.ts`, its links, screens and stack to `shared.ts`, and its texts to
   both languages. Its two pages, the sitemap and the share tags follow by themselves.
+- To add an article, add its id to `TextId` in `types.ts` and to `articles` in `shared.ts`, its title and description to both
+  languages, and its body to `src/texts/`, then list the two files in `src/mount.tsx` and `src/render.tsx`. The types show what is
+  missing.
+- After a new case or article, run `npm run print`: every one of them has its own share image.
+- The main contact is Telegram in Russian and email in English, see `mainContact` and `networks`.
 - App screens are 5:8: AVIF 320, 480, 720 and 960 px wide plus WebP 960. Website shots are 16:10: AVIF 720 and 1440 plus WebP
   1440. `npx sharp-cli` can export them.
 - Every number on the site has a source: the store page beside it, or a note with the way it was measured.

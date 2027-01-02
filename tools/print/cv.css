@@ -100,7 +100,8 @@ h3 span {
   white-space: nowrap;
 }
 
-.position {
+.stack {
+  padding-left: 3.6mm;
   color: #5a6068;
 }
 
@@ -115,7 +116,7 @@ li + li {
 
 dl div {
   display: grid;
-  grid-template-columns: 36mm 1fr;
+  grid-template-columns: 42mm 1fr;
   gap: 4mm;
 }
 

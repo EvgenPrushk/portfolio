@@ -1,4 +1,4 @@
-import { appStore, googlePlay } from './shared';
+import { appStore, email, googlePlay, links } from './shared';
 import type { Content } from './types';
 
 export const en: Content = {
@@ -19,10 +19,15 @@ export const en: Content = {
     </>
   ),
   place: <>Minsk, UTC+3. Russian, English&nbsp;B2.</>,
+  terms: 'Remote, full-time. Start date by agreement.',
   cv: '/Evgen_Prushak_CV_EN.pdf',
   cvLabel: 'CV, PDF in English',
-  emailLink: 'Email',
-  telegramLink: <>Message on&nbsp;Telegram</>,
+  mainContact: { href: `mailto:${email}`, label: 'Email me' },
+  otherContact: { href: links.telegram, label: 'Telegram' },
+  networks: [
+    { href: links.linkedin, label: 'LinkedIn' },
+    { href: links.telegram, label: 'Telegram' },
+  ],
   skipLink: 'Skip to content',
   navLabel: 'Sections',
   sections: { portfolio: 'Projects', about: 'Experience', skills: 'Skills', contacts: 'Contact' },
@@ -32,6 +37,8 @@ export const en: Content = {
   stack: 'Stack',
   zoom: 'Enlarge',
   close: 'Close',
+  previousShot: 'Previous screenshot',
+  nextShot: 'Next screenshot',
   cases: {
     'dropp-market': {
       kind: 'Mobile app',
@@ -39,11 +46,17 @@ export const en: Content = {
       description:
         'How the support chat, passport forms, orders and home screen of the Dropp Market app were built with React Native and Swift.',
       lead: 'The app of an online store that brings together premium clothing and footwear from many boutiques.',
-      result: 'Customers write to support without leaving the app',
+      result: <>I&nbsp;built 20&nbsp;of the&nbsp;app’s 35&nbsp;screens and the support chat in Swift</>,
       facts: [
         ['Company', 'Fancy Tech Group, Yerevan'],
-        ['Period', <>since January&nbsp;2025</>],
-        ['My part', <>one of the four developers who wrote most of the app’s code from January to June&nbsp;2025</>],
+        ['Period', <>January&nbsp;– November&nbsp;2025</>],
+        [
+          'My part',
+          <>
+            20&nbsp;of 35&nbsp;screens, 11&nbsp;of them information pages; one of the four developers who wrote most of the code from
+            January to June&nbsp;2025
+          </>,
+        ],
         [
           'Industry',
           <>
@@ -206,6 +219,13 @@ export const en: Content = {
             November&nbsp;2022&nbsp;– February&nbsp;2024
           </>,
         ],
+        [
+          'My part',
+          <>
+            in the app: menu, checkout with payment and delivery, news and FAQ; on the website: loyalty program, coupons, offers and
+            restaurants
+          </>,
+        ],
         ['Industry', 'restaurants, food delivery'],
         ['Scale', <>1M+ installs on Google&nbsp;Play, 4.6 in the App&nbsp;Store from 5,604&nbsp;ratings (Belarus, January&nbsp;2027)</>],
       ],
@@ -264,12 +284,31 @@ export const en: Content = {
       ],
     },
   },
+  articles: 'Articles',
+  texts: {
+    cookie: {
+      title: 'Cookies and visit statistics',
+      description:
+        'Which cookies reactnative.by saves, what Yandex Metrica receives, how long your consent lasts and how to withdraw it.',
+    },
+    'reanimated-jest-worker-id': {
+      title: 'Reanimated crashes after the move to Expo SDK\u00a055: a\u00a0Babel plugin is to blame',
+      description:
+        'Where “Tried to synchronously call a non-worklet function addListener” comes from, how to check the bundle in a minute and how to fix it.',
+    },
+  },
   about: {
     photoAlt: 'Evgen Prushak',
     text: (
       <>
-        I&nbsp;have worked on products in fintech, <span className="nowrap">e-commerce</span>, food delivery, sports, healthcare,
-        travel, social networks, blockchain and artificial intelligence.
+        I&nbsp;have worked on products in fintech, <span className="nowrap">e-commerce</span>, food delivery, sports, travel, social
+        networks, blockchain and artificial intelligence.
+      </>
+    ),
+    otherProjects: (
+      <>
+        Two more projects: a&nbsp;<span className="nowrap">web app</span> where AI repaints a&nbsp;3D&nbsp;model and the user mints it
+        as an&nbsp;NFT (2025), and a&nbsp;booking service for fishing and recreation <span className="nowrap">(2023–2024)</span>.
       </>
     ),
     facts: [
@@ -278,7 +317,20 @@ export const en: Content = {
     ],
     jobs: [
       {
-        dates: <>Since January&nbsp;2025</>,
+        id: 'staff-app',
+        dates: <>Since November&nbsp;2025</>,
+        name: 'Grocery store chain',
+        place: 'App and website for the staff',
+        text: (
+          <>
+            Shift schedules, <span className="nowrap">checklists</span> and notifications. I&nbsp;moved the app from Expo&nbsp;SDK&nbsp;53
+            to&nbsp;58 and from React&nbsp;Native&nbsp;0.79 to&nbsp;0.88, started the automated tests of the app and the website with Detox
+            and Playwright, and develop <span className="nowrap">push notifications</span>.
+          </>
+        ),
+      },
+      {
+        dates: <>January&nbsp;– November&nbsp;2025</>,
         name: 'Dropp Market',
         place: 'Fancy Tech Group, Yerevan',
         text: 'The app of an online store of premium clothing and footwear: support chat, passport forms, orders, home screen.',
@@ -342,11 +394,13 @@ export const en: Content = {
       },
     ],
   },
+  staffApp: 'staff app',
   skills: {
     'react-native': 'Mobile',
     web: 'Web',
     state: 'State and forms',
     backend: 'Server and payments',
+    tests: 'Testing',
   },
   usedIn: 'Used in:',
   site: {
@@ -359,7 +413,7 @@ export const en: Content = {
     ),
     figures: [
       ['100', 'of 100 in Lighthouse for performance, accessibility, best practices and search'],
-      ['269\u00a0KB', 'for the first visit on a phone'],
+      ['272\u00a0KB', 'for the first visit on a phone'],
       ['0.7\u00a0s', 'to the first text on a slow 4G connection'],
     ],
     note: 'Measured in January 2027 on the live site.',
@@ -373,10 +427,11 @@ export const en: Content = {
   ),
   consent: {
     title: 'Visit statistics',
-    text: 'May Yandex Metrica count your visit? It saves cookies and shows me which pages and links people open.',
-    details: { href: 'https://yandex.com/support/metrica/en/code/data-collected', label: 'What Metrica collects' },
+    text: 'May Yandex Metrica count your visit? It saves cookies.',
+    details: 'Details',
     allow: 'Allow',
     decline: 'Decline',
+    about: 'About cookies',
     settings: 'Cookie settings',
   },
 };

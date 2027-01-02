@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
-import { casePath, cases, email, isWebsite, links, skills, type Case } from '../content/shared';
+import { articles, cases, email, isWebsite, links, pagePath, skills, type Case } from '../content/shared';
 import type { Content } from '../content/types';
-import { CvButton, External, Figures, Icon, Picture, Rows, Section, spaced } from './ui';
+import { ContactLink, CvButton, External, Figures, Icon, Picture, Rows, Section, spaced, TextDate } from './ui';
 
 const coverSizes = {
   phone: '(min-width: 1328px) 340px, (min-width: 720px) 28vw, 236px',
@@ -11,25 +11,26 @@ const coverSizes = {
 function Hero({ content }: { content: Content }) {
   return (
     <section className="hero wrap" data-tab="" aria-labelledby="title">
-      <h1 id="title">
-        {content.name} <span>{content.role}</span>
-      </h1>
-      <p className="lead">{content.lead}</p>
-      <div className="buttons">
-        <External className="button button--primary" href={links.telegram}>
-          {content.telegramLink}
-        </External>{' '}
-        <CvButton content={content} />
+      <div>
+        <h1 id="title">
+          {content.name} <span>{content.role}</span>
+        </h1>
+        <p className="lead">{content.lead}</p>
+        <div className="buttons">
+          <ContactLink className="button button--primary" contact={content.mainContact} /> <CvButton content={content} />
+        </div>
+        <p className="hero__links">
+          <External className="link" href={links.linkedin}>
+            LinkedIn
+          </External>{' '}
+          <ContactLink className="link" contact={content.otherContact} />{' '}
+          <span className="hero__place">{content.place}</span>
+        </p>
+        <p className="hero__terms">{content.terms}</p>
       </div>
-      <p className="hero__links">
-        <External className="link" href={links.linkedin}>
-          LinkedIn
-        </External>{' '}
-        <a className="link" href={`mailto:${email}`}>
-          {content.emailLink}
-        </a>{' '}
-        <span className="hero__place">{content.place}</span>
-      </p>
+      <span className="screen hero__screen">
+        <Picture image="bk-club" alt={content.cases['burger-king'].shots[0].alt} sizes="280px" loading="lazy" />
+      </span>
     </section>
   );
 }
@@ -59,7 +60,7 @@ function Card({ project, content, first }: { project: Case; content: Content; fi
         <div>
           <p className="card__lead">{lead}</p>
           <p className="card__result">{result}</p>
-          <a className="link card__link" id={`${id}-link`} aria-labelledby={`${id}-link ${id}-title`} href={casePath(content.home, id)}>
+          <a className="link card__link" id={`${id}-link`} aria-labelledby={`${id}-link ${id}-title`} href={pagePath(content.home, id)}>
             {content.readCase} <Icon name="next" />
           </a>
         </div>
@@ -69,7 +70,7 @@ function Card({ project, content, first }: { project: Case; content: Content; fi
 }
 
 function About({ content }: { content: Content }) {
-  const { photoAlt, text, facts, jobs } = content.about;
+  const { photoAlt, text, otherProjects, facts, jobs } = content.about;
   return (
     <Section id="about" tab="about" title={content.sections.about}>
       <div className="split about">
@@ -78,11 +79,12 @@ function About({ content }: { content: Content }) {
             <Picture image="portrait" alt={photoAlt} sizes="125px" loading="lazy" />
           </div>
           <p className="about__text">{text}</p>
+          <p className="about__text">{otherProjects}</p>
           <Rows rows={facts} />
         </div>
         <ol className="jobs">
           {jobs.map((job) => (
-            <li key={job.name}>
+            <li key={job.name} id={job.id}>
               <p className="jobs__dates">{job.dates}</p>
               <div>
                 <h3>{job.name}</h3>
@@ -94,7 +96,7 @@ function About({ content }: { content: Content }) {
                       className="link"
                       id={`${job.caseId}-job`}
                       aria-labelledby={`${job.caseId}-job ${job.caseId}-title`}
-                      href={casePath(content.home, job.caseId)}
+                      href={pagePath(content.home, job.caseId)}
                     >
                       {content.readCase} <Icon name="next" />
                     </a>
@@ -141,10 +143,10 @@ function Skills({ content }: { content: Content }) {
               {usedIn.map((project, position) => (
                 <Fragment key={project}>
                   {position > 0 && ', '}
-                  {project === 'easychamp' ? (
-                    <a href="#easychamp">EasyChamp</a>
+                  {project === 'easychamp' || project === 'staff-app' ? (
+                    <a href={`#${project}`}>{project === 'easychamp' ? 'EasyChamp' : content.staffApp}</a>
                   ) : (
-                    <a href={casePath(content.home, project)}>{caseName(project)}</a>
+                    <a href={pagePath(content.home, project)}>{caseName(project)}</a>
                   )}
                 </Fragment>
               ))}
@@ -174,6 +176,28 @@ function Site({ content }: { content: Content }) {
   );
 }
 
+function Articles({ content }: { content: Content }) {
+  return (
+    <Section id="articles" tab="skills" title={content.articles}>
+      <ol className="jobs">
+        {articles.map((article) => (
+          <li key={article.id}>
+            <p className="jobs__dates">
+              <TextDate page={article} content={content} />
+            </p>
+            <div>
+              <h3>
+                <a href={pagePath(content.home, article.id)}>{content.texts[article.id].title}</a>
+              </h3>
+              <p>{content.texts[article.id].description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  );
+}
+
 function Contacts({ content }: { content: Content }) {
   return (
     <Section id="contacts" tab="contacts" title={content.sections.contacts}>
@@ -182,12 +206,11 @@ function Contacts({ content }: { content: Content }) {
         {email}
       </a>
       <div className="buttons buttons--even">
-        <External className="button button--primary" href={links.telegram}>
-          Telegram
-        </External>{' '}
-        <External className="button" href={links.linkedin}>
-          LinkedIn
-        </External>{' '}
+        {content.networks.map((network, index) => (
+          <Fragment key={network.href}>
+            <ContactLink className={index === 0 ? 'button button--primary' : 'button'} contact={network} />{' '}
+          </Fragment>
+        ))}
         <External className="button" href={links.code}>
           GitHub
         </External>{' '}
@@ -208,6 +231,7 @@ export function Home({ content }: { content: Content }) {
       </Section>
       <About content={content} />
       <Skills content={content} />
+      <Articles content={content} />
       <Site content={content} />
       <Contacts content={content} />
     </>

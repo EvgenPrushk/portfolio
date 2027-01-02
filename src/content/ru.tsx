@@ -1,4 +1,4 @@
-import { appStore, googlePlay } from './shared';
+import { appStore, email, googlePlay, links } from './shared';
 import type { Content } from './types';
 
 export const ru: Content = {
@@ -19,10 +19,15 @@ export const ru: Content = {
     </>
   ),
   place: <>Минск, UTC+3. Русский, английский&nbsp;B2.</>,
+  terms: 'Удалённо, полная занятость. Дата начала по\u00a0договорённости.',
   cv: '/Evgen_Prushak_CV_RU.pdf',
   cvLabel: 'CV, PDF на русском',
-  emailLink: 'Почта',
-  telegramLink: <>Написать в&nbsp;Telegram</>,
+  mainContact: { href: links.telegram, label: <>Написать в&nbsp;Telegram</> },
+  otherContact: { href: `mailto:${email}`, label: 'Почта' },
+  networks: [
+    { href: links.telegram, label: 'Telegram' },
+    { href: links.linkedin, label: 'LinkedIn' },
+  ],
   skipLink: 'Перейти к содержанию',
   navLabel: 'Разделы',
   sections: { portfolio: 'Проекты', about: 'Опыт', skills: 'Навыки', contacts: 'Контакты' },
@@ -32,6 +37,8 @@ export const ru: Content = {
   stack: 'Стек',
   zoom: 'Увеличить',
   close: 'Закрыть',
+  previousShot: 'Предыдущий снимок',
+  nextShot: 'Следующий снимок',
   cases: {
     'dropp-market': {
       kind: 'Мобильное приложение',
@@ -39,13 +46,16 @@ export const ru: Content = {
       description:
         'Как сделаны чат поддержки, паспортные формы, заказы и главный экран приложения Dropp Market на React Native и Swift.',
       lead: <>Приложение онлайн-магазина, в&nbsp;котором собраны премиальные одежда и&nbsp;обувь из&nbsp;многих бутиков.</>,
-      result: <>Покупатели пишут в&nbsp;поддержку, не&nbsp;выходя из&nbsp;приложения</>,
+      result: <>Сделал 20&nbsp;из&nbsp;35&nbsp;экранов приложения и&nbsp;чат поддержки на&nbsp;Swift</>,
       facts: [
         ['Компания', 'Fancy Tech Group, Ереван'],
-        ['Период', <>с&nbsp;января&nbsp;2025</>],
+        ['Период', <>январь&nbsp;— ноябрь&nbsp;2025</>],
         [
           'Моя часть',
-          <>один из&nbsp;четырёх разработчиков, которые написали большую часть кода приложения с&nbsp;января по&nbsp;июнь&nbsp;2025</>,
+          <>
+            20&nbsp;из&nbsp;35&nbsp;экранов, из&nbsp;них 11&nbsp;информационных; один из&nbsp;четырёх разработчиков, которые написали
+            большую часть кода с&nbsp;января по&nbsp;июнь&nbsp;2025
+          </>,
         ],
         [
           'Отрасль',
@@ -214,6 +224,13 @@ export const ru: Content = {
             ноябрь&nbsp;2022&nbsp;— февраль&nbsp;2024
           </>,
         ],
+        [
+          'Моя часть',
+          <>
+            в&nbsp;приложении меню, заказ с&nbsp;оплатой и&nbsp;доставкой, новости и&nbsp;FAQ; на&nbsp;сайте программа лояльности,
+            купоны, акции и&nbsp;рестораны
+          </>,
+        ],
         ['Отрасль', 'общепит, доставка еды'],
         [
           'Масштаб',
@@ -274,12 +291,31 @@ export const ru: Content = {
       ],
     },
   },
+  articles: 'Статьи',
+  texts: {
+    cookie: {
+      title: 'Cookie и\u00a0статистика посещений',
+      description:
+        'Какие cookie сохраняет reactnative.by, что получает Яндекс Метрика, на какой срок вы соглашаетесь и как отказаться.',
+    },
+    'reanimated-jest-worker-id': {
+      title: 'Reanimated падает после перехода на\u00a0Expo SDK\u00a055: виноват Babel-плагин',
+      description:
+        'Откуда берётся ошибка «Tried to synchronously call a non-worklet function addListener», как проверить бандл за минуту и чем её исправить.',
+    },
+  },
   about: {
     photoAlt: 'Евгений Прушак',
     text: (
       <>
-        Работал с&nbsp;продуктами в&nbsp;финтехе, <span className="nowrap">e-commerce</span>, доставке еды, спорте, медицине, туризме,
-        соцсетях, блокчейне и&nbsp;искусственном интеллекте.
+        Работал с&nbsp;продуктами в&nbsp;финтехе, <span className="nowrap">e-commerce</span>, доставке еды, спорте, туризме, соцсетях,
+        блокчейне и&nbsp;искусственном интеллекте.
+      </>
+    ),
+    otherProjects: (
+      <>
+        Ещё два проекта: <span className="nowrap">веб-приложение</span>, в&nbsp;котором ИИ перекрашивает 3D-модель, а&nbsp;пользователь
+        выпускает её как&nbsp;NFT (2025), и&nbsp;сервис бронирования рыбалки и&nbsp;мест отдыха <span className="nowrap">(2023–2024)</span>.
       </>
     ),
     facts: [
@@ -288,7 +324,20 @@ export const ru: Content = {
     ],
     jobs: [
       {
-        dates: <>С&nbsp;января&nbsp;2025</>,
+        id: 'staff-app',
+        dates: <>С&nbsp;ноября&nbsp;2025</>,
+        name: 'Сеть продуктовых магазинов',
+        place: 'Приложение и сайт для сотрудников',
+        text: (
+          <>
+            Графики смен, <span className="nowrap">чек-листы</span> и&nbsp;уведомления. Перевёл приложение с&nbsp;Expo&nbsp;SDK&nbsp;53
+            на&nbsp;58 и&nbsp;с&nbsp;React&nbsp;Native&nbsp;0.79 на&nbsp;0.88, начал автотесты приложения и&nbsp;сайта на&nbsp;Detox
+            и&nbsp;Playwright, развиваю <span className="nowrap">push-уведомления</span>.
+          </>
+        ),
+      },
+      {
+        dates: <>Январь&nbsp;— ноябрь&nbsp;2025</>,
         name: 'Dropp Market',
         place: 'Fancy Tech Group, Ереван',
         text: <>Приложение онлайн-магазина премиальной одежды и&nbsp;обуви: чат поддержки, паспортные формы, заказы, главный экран.</>,
@@ -357,11 +406,13 @@ export const ru: Content = {
       },
     ],
   },
+  staffApp: 'приложение для\u00a0сотрудников',
   skills: {
     'react-native': <>Мобильная разработка</>,
     web: 'Веб',
     state: <>Состояние и&nbsp;формы</>,
     backend: <>Сервер и&nbsp;платежи</>,
+    tests: 'Тесты',
   },
   usedIn: <>В&nbsp;проектах:</>,
   site: {
@@ -375,7 +426,7 @@ export const ru: Content = {
     ),
     figures: [
       ['100', <>из&nbsp;100 в&nbsp;Lighthouse за&nbsp;скорость, доступность, качество кода и&nbsp;поиск</>],
-      ['269\u00a0КБ', <>весит первое посещение с&nbsp;телефона</>],
+      ['272\u00a0КБ', <>весит первое посещение с&nbsp;телефона</>],
       ['0,7\u00a0с', <>до&nbsp;первого текста на&nbsp;медленном&nbsp;4G</>],
     ],
     note: <>Замеры в&nbsp;январе&nbsp;2027 на&nbsp;рабочем сайте.</>,
@@ -389,10 +440,11 @@ export const ru: Content = {
   ),
   consent: {
     title: 'Статистика посещений',
-    text: <>Можно посчитать ваш визит в&nbsp;Яндекс&nbsp;Метрике? Она сохранит cookie, а&nbsp;я&nbsp;увижу, какие страницы и&nbsp;ссылки открывают.</>,
-    details: { href: 'https://yandex.ru/support/metrica/ru/code/data-collected', label: 'Что собирает Метрика' },
+    text: <>Можно посчитать визит в&nbsp;Яндекс&nbsp;Метрике? Она сохранит cookie.</>,
+    details: 'Подробнее',
     allow: 'Разрешить',
     decline: 'Отказаться',
+    about: 'О cookie',
     settings: 'Настройки cookie',
   },
 };

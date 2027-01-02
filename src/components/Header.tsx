@@ -29,13 +29,15 @@ function useCurrentTab(isHome: boolean) {
     };
   }, [isHome]);
 
-  if (!isHome) return 'portfolio';
   return atPageEnd ? sections.at(-1) : tab;
 }
 
-export function Header({ content, page }: { content: Content; page: string }) {
+type HeaderProps = { content: Content; page: string; fixedTab?: SectionId };
+
+export function Header({ content, page, fixedTab }: HeaderProps) {
   const isHome = page === '';
-  const current = useCurrentTab(isHome);
+  const currentTab = useCurrentTab(isHome);
+  const current = isHome ? currentTab : fixedTab;
   return (
     <header className="header">
       <div className="wrap header__row">
