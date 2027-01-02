@@ -413,7 +413,7 @@ export const en: Content = {
     ),
     figures: [
       ['100', 'of 100 in Lighthouse for performance, accessibility, best practices and search'],
-      ['272\u00a0KB', 'for the first visit on a phone'],
+      ['273\u00a0KB', 'for the first visit on a phone'],
       ['0.7\u00a0s', 'to the first text on a slow 4G connection'],
     ],
     note: 'Measured in January 2027 on the live site.',
