@@ -25,6 +25,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/burger-king/"/>
   </url>
   <url>
+    <loc>https://reactnative.by/reanimated-jest-worker-id/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/reanimated-jest-worker-id/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/reanimated-jest-worker-id/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/reanimated-jest-worker-id/"/>
+  </url>
+  <url>
+    <loc>https://reactnative.by/cookie/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/cookie/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/cookie/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/cookie/"/>
+  </url>
+  <url>
     <loc>https://reactnative.by/en/</loc>
     <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/"/>
@@ -47,5 +59,17 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/burger-king/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/burger-king/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/burger-king/"/>
+  </url>
+  <url>
+    <loc>https://reactnative.by/en/reanimated-jest-worker-id/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/reanimated-jest-worker-id/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/reanimated-jest-worker-id/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/reanimated-jest-worker-id/"/>
+  </url>
+  <url>
+    <loc>https://reactnative.by/en/cookie/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://reactnative.by/cookie/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reactnative.by/en/cookie/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reactnative.by/en/cookie/"/>
   </url>
 </urlset>
