@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/ru-DbEILvcr.js","assets/ru-BmhL1hmd.js","assets/mount-C37wmAbt.js","assets/preload-helper-YsJm5zuW.js"])))=>i.map(i=>d[i]);
+import{t as e}from"./preload-helper-YsJm5zuW.js";/* empty css              */addEventListener(`load`,()=>e(()=>import(`./ru-DbEILvcr.js`),__vite__mapDeps([0,1,2,3])));

@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/ru-BmhL1hmd.js","assets/mount-C37wmAbt.js","assets/preload-helper-YsJm5zuW.js"])))=>i.map(i=>d[i]);
+import{en as e}from"./en-CEPuSdvQ.js";import{t}from"./mount-C37wmAbt.js";import{t as n}from"./preload-helper-YsJm5zuW.js";t(e,()=>n(async()=>{let{ru:e}=await import(`./ru-BmhL1hmd.js`);return{ru:e}},__vite__mapDeps([0,1,2])).then(({ru:e})=>e));
